@@ -1,0 +1,1051 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="mcdonalds">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simulador de Cocina — McDonald's</title>
+  <meta name="theme-color" content="#DA291C" />
+  <style>
+    /* =====================================================================
+       SISTEMA DE 3 TEMAS (Idéntico a Guía Interactiva de Cocina)
+       ===================================================================== */
+    :root, [data-theme="mcdonalds"] {
+      --bg-page: #F9F7F2;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #F3EFE6;
+      --border: #E6E1D6;
+      --border-strong: #D5CEBF;
+      --text-main: #1E1E1E;
+      --text-muted: #5F5B53;
+      --accent: #FFBC0D;
+      --accent-hover: #E5A900;
+      --accent-text: #1E1E1E;
+      --accent-soft: #FFF7D6;
+      --accent-soft-border: #F5D76E;
+      --danger: #DA291C;
+      --danger-soft: #FDECEC;
+      --success: #15803D;
+      --success-soft: #DCFCE7;
+      --shadow-sm: 0 1px 3px rgba(30, 30, 30, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 30, 30, 0.14);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #F4F6F8;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #EBEEF2;
+      --border: #DCE1E7;
+      --border-strong: #C5CDD6;
+      --text-main: #111827;
+      --text-muted: #5B6472;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-text: #FFFFFF;
+      --accent-soft: #EFF6FF;
+      --accent-soft-border: #BFDBFE;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --success: #15803D;
+      --success-soft: #DCFCE7;
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.14);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0F172A;
+      --bg-surface: #1E293B;
+      --bg-surface-alt: #273449;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent: #FFBC0D;
+      --accent-hover: #E5A900;
+      --accent-text: #0F172A;
+      --accent-soft: rgba(255, 188, 13, 0.14);
+      --accent-soft-border: rgba(255, 188, 13, 0.35);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --success: #4ADE80;
+      --success-soft: rgba(74, 222, 128, 0.15);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input, select { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* Header */
+    .site-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0; z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1080px; margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .header-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 38px; height: 38px; border-radius: 12px;
+      background-color: #DA291C; color: #FFBC0D;
+      font-weight: 900; font-size: 20px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; box-shadow: var(--shadow-sm);
+    }
+    .brand-title { margin: 0; font-size: 16px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-sub { margin: 0; font-size: 11px; color: var(--text-muted); }
+    .theme-group {
+      display: inline-flex; background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border); border-radius: 10px; padding: 2px; gap: 2px;
+    }
+    .theme-btn {
+      width: 30px; height: 28px; border-radius: 8px; font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; color: var(--text-muted);
+    }
+    .theme-btn.active { background-color: var(--accent); color: var(--accent-text); }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600;
+      color: var(--text-muted); white-space: nowrap;
+    }
+    .tab-btn.active { background-color: var(--accent); color: var(--accent-text); font-weight: 700; }
+
+    /* Main */
+    .main { max-width: 1080px; width: 100%; margin: 0 auto; padding: 18px 16px 40px; flex: 1; }
+    .card {
+      background-color: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; box-shadow: var(--shadow-sm);
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 14px; border-radius: 10px; font-size: 13px; font-weight: 700;
+      border: 1px solid transparent; white-space: nowrap;
+    }
+    .btn-accent { background-color: var(--accent); color: var(--accent-text); }
+    .btn-accent:hover { background-color: var(--accent-hover); }
+    .btn-alt { background-color: var(--bg-surface-alt); border-color: var(--border); color: var(--text-main); }
+    .btn-danger { background-color: var(--danger-soft); color: var(--danger); }
+    .btn-success { background-color: var(--success); color: #FFFFFF; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    .sync-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 999px;
+      background-color: var(--bg-surface-alt); border: 1px solid var(--border); color: var(--text-muted);
+    }
+    .sync-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--success); }
+
+    /* Simulador Layout */
+    .sim-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    @media (min-width: 860px) {
+      .sim-grid { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+    }
+
+    .order-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px;
+    }
+    .order-select {
+      padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface-alt); font-size: 14px; font-weight: 700;
+      min-width: 220px; max-width: 100%;
+    }
+    .score-pill {
+      font-size: 12.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px;
+      background-color: var(--accent-soft); border: 1px solid var(--accent-soft-border);
+    }
+
+    /* Estación de armado desde arriba (Corona + Base) */
+    .station-board {
+      background: linear-gradient(180deg, var(--bg-surface-alt) 0%, var(--bg-surface) 100%);
+      border: 2px dashed var(--border-strong);
+      border-radius: 18px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      min-height: 290px;
+    }
+    .buns-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      width: 100%;
+      max-width: 480px;
+      align-items: start;
+    }
+    .buns-row.single-bowl {
+      grid-template-columns: 1fr;
+      max-width: 300px;
+    }
+    .bun-zone-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .zone-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-muted);
+    }
+    .zone-label.active-target {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Pan visto desde arriba */
+    .bun-circle {
+      width: 100%;
+      max-width: 210px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      position: relative;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 16px;
+      border: 4px solid #C68335;
+      background: radial-gradient(circle at 35% 30%, #F4C37A 0%, #DF9B4A 70%, #C68335 100%);
+      box-shadow: inset 0 -6px 14px rgba(0,0,0,0.18), 0 6px 14px rgba(0,0,0,0.12);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+    .bun-circle.bun-empty {
+      background: var(--bg-surface-alt);
+      border: 3px dashed var(--border-strong);
+      box-shadow: none;
+    }
+    .bun-circle.bun-sesamo {
+      background:
+        radial-gradient(circle at 25% 28%, #FFF6D6 0 2px, transparent 3px),
+        radial-gradient(circle at 52% 20%, #FFF6D6 0 2px, transparent 3px),
+        radial-gradient(circle at 72% 35%, #FFF6D6 0 2px, transparent 3px),
+        radial-gradient(circle at 35% 65%, #FFF6D6 0 2px, transparent 3px),
+        radial-gradient(circle at 68% 72%, #FFF6D6 0 2px, transparent 3px),
+        radial-gradient(circle at 48% 48%, #FFF6D6 0 2px, transparent 3px),
+        radial-gradient(circle at 35% 30%, #F4C37A 0%, #DF9B4A 70%, #C68335 100%);
+    }
+    .bun-circle.bun-bowl {
+      border-radius: 26px;
+      aspect-ratio: 4 / 3;
+      max-width: 280px;
+      background: radial-gradient(circle at 50% 40%, #F8F9FA 0%, #E9ECEF 85%, #CED4DA 100%);
+      border: 4px solid #ADB5BD;
+    }
+    .bun-circle.drag-over {
+      transform: scale(1.04);
+      border-color: var(--danger);
+      box-shadow: 0 0 0 5px var(--accent-soft), 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .bun-circle.selected-zone {
+      box-shadow: 0 0 0 4px var(--accent), 0 6px 14px rgba(0,0,0,0.12);
+    }
+
+    .bun-placeholder-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      pointer-events: none;
+    }
+
+    /* Etiqueta / capa de ingrediente sobre el pan */
+    .placed-chip {
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 999px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      animation: popIn 0.14s ease-out;
+      cursor: pointer;
+      user-select: none;
+      max-width: 100%;
+    }
+    .placed-chip:hover { opacity: 0.82; }
+    @keyframes popIn {
+      from { transform: scale(0.8); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    /* Colores de chips */
+    .c-salsa-mostaza { background: #FFD43B; color: #3B2200; }
+    .c-salsa-ketchup { background: #E03131; color: #FFFFFF; }
+    .c-salsa-mayo { background: #FFF9DB; color: #333; border: 1px solid #E9ECEF; }
+    .c-salsa-tasty { background: #FFD8A8; color: #4A2100; }
+    .c-salsa-mequi { background: #FFEC99; color: #3B2200; }
+    .c-salsa-cheddar { background: #F59F00; color: #FFFFFF; }
+    .c-salsa-bigmac { background: #FFC078; color: #4A1C00; }
+    .c-queso { background: #FCC419; color: #3B2200; }
+    .c-queso-blanco { background: #F8F9FA; color: #212529; border: 1px solid #ADB5BD; }
+    .c-carne { background: #5C341E; color: #FFFFFF; }
+    .c-pollo { background: #D99226; color: #241300; }
+    .c-veg { background: #37B24D; color: #FFFFFF; }
+    .c-tomate { background: #FA5252; color: #FFFFFF; }
+    .c-cebolla { background: #F3D9FA; color: #3B0764; }
+    .c-bacon { background: #A61E4D; color: #FFFFFF; }
+    .c-pepino { background: #2B8A3E; color: #FFFFFF; }
+    .c-huevo { background: #FFFFFF; color: #222; border: 1px solid #CED4DA; }
+
+    /* Bandeja de ingredientes */
+    .tray-group { margin-bottom: 12px; }
+    .tray-label {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-muted); margin: 0 0 6px;
+    }
+    .tray-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ing-btn {
+      padding: 7px 10px; border-radius: 10px; font-size: 12px; font-weight: 700;
+      background-color: var(--bg-surface-alt); border: 1px solid var(--border-strong);
+      color: var(--text-main); transition: transform 0.1s ease, background-color 0.15s ease;
+      cursor: grab; user-select: none;
+    }
+    .ing-btn:active { cursor: grabbing; transform: scale(0.95); }
+    .ing-btn:hover { background-color: var(--accent-soft); border-color: var(--accent); }
+
+    .target-tip {
+      font-size: 12px; color: var(--text-muted); text-align: center; margin: 0;
+    }
+
+    .feedback-box {
+      margin-top: 12px; padding: 12px 14px; border-radius: 12px; font-size: 13.5px; font-weight: 700;
+    }
+    .fb-ok { background-color: var(--success-soft); color: var(--success); border: 1px solid var(--success); }
+    .fb-err { background-color: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); }
+
+    .guide-toggle-box {
+      margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+      background-color: var(--accent-soft); border: 1px solid var(--accent-soft-border);
+      font-size: 12.5px;
+    }
+
+    /* Práctica de Vencimientos */
+    .exp-quiz-card { max-width: 600px; margin: 0 auto; }
+    .exp-prompt-cat {
+      font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .exp-prompt-name { font-size: 24px; font-weight: 900; margin: 6px 0 14px; }
+    .exp-input {
+      width: 100%; padding: 12px 14px; border-radius: 12px;
+      border: 2px solid var(--border-strong); background-color: var(--bg-surface-alt);
+      font-size: 15px; outline: none;
+    }
+    .exp-input:focus { border-color: var(--accent); background-color: var(--bg-surface); }
+    .exp-hint { font-size: 12px; color: var(--text-muted); margin-top: 8px; }
+    .stats-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">M</div>
+          <div>
+            <h1 class="brand-title">Simulador de Cocina</h1>
+            <p class="brand-sub">Vista superior · Arrastrá o tocá para armar</p>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span id="syncBadge" class="sync-pill" title="Sincronizado con la guía principal">
+            <span class="sync-dot"></span>
+            <span id="syncText">Cargando...</span>
+          </span>
+          <div class="theme-group" role="group" aria-label="Cambiar tema">
+            <button type="button" class="theme-btn" data-theme-set="mcdonalds" title="Tema McDonald's">M</button>
+            <button type="button" class="theme-btn" data-theme-set="light" title="Tema Claro">☀</button>
+            <button type="button" class="theme-btn" data-theme-set="dark" title="Tema Oscuro">☾</button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" role="tablist">
+        <button type="button" class="tab-btn active" data-tab="ensamblado">🍔 Simulador de Ensamblado</button>
+        <button type="button" class="tab-btn" data-tab="vencimientos">⏱ Práctica de Vencimientos</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="main">
+    <!-- TAB 1: SIMULADOR DE ENSAMBLADO (VISTA DESDE ARRIBA) -->
+    <section id="panel-ensamblado">
+      <div class="order-head">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+          <select id="recipeSelect" class="order-select" aria-label="Elegir producto"></select>
+          <button type="button" id="btnRandomRecipe" class="btn btn-accent">🎲 Aleatoria</button>
+          <button type="button" id="btnToggleHint" class="btn btn-alt">💡 Ver receta</button>
+        </div>
+        <div class="score-pill" id="buildScore">Aciertos: 0</div>
+      </div>
+
+      <div id="recipeHintBox" class="guide-toggle-box hidden"></div>
+
+      <div class="sim-grid" style="margin-top:14px;">
+        <!-- Izquierda: Estación vista desde arriba -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:8px;flex-wrap:wrap;">
+            <div>
+              <h2 id="activeRecipeTitle" style="margin:0;font-size:17px;font-weight:800;">Big Mac</h2>
+              <span id="activeRecipePan" style="font-size:12px;color:var(--text-muted);font-weight:600;">Pan: —</span>
+            </div>
+            <button type="button" id="btnClearPlate" class="btn btn-danger btn-sm">🗑 Vaciar todo</button>
+          </div>
+
+          <div class="station-board">
+            <div id="bunsRow" class="buns-row">
+              <!-- Corona (Pan de arriba) -->
+              <div id="wrapTop" class="bun-zone-wrap">
+                <span id="labelTop" class="zone-label">Corona (Arriba)</span>
+                <div id="zoneTop" class="bun-circle bun-empty" data-zone="top">
+                  <span class="bun-placeholder-text">Elegí un pan en la bandeja</span>
+                </div>
+              </div>
+
+              <!-- Base (Pan de abajo) -->
+              <div id="wrapBottom" class="bun-zone-wrap">
+                <span id="labelBottom" class="zone-label active-target">Base (Abajo)</span>
+                <div id="zoneBottom" class="bun-circle bun-empty selected-zone" data-zone="bottom">
+                  <span class="bun-placeholder-text">Elegí un pan en la bandeja</span>
+                </div>
+              </div>
+            </div>
+
+            <p class="target-tip" id="targetTip">
+              Arrastrá ingredientes sobre <strong>Corona</strong> o <strong>Base</strong> (o tocá un círculo para seleccionarlo y luego tocá el ingrediente). Tocá un ingrediente puesto para quitarlo.
+            </p>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;">
+            <span id="selectedBunLabel" style="font-size:12.5px;color:var(--text-muted);font-weight:700;">Sin pan seleccionado</span>
+            <button type="button" id="btnCheckBuild" class="btn btn-success">✔ Verificar armado</button>
+          </div>
+
+          <div id="buildFeedback" class="feedback-box hidden"></div>
+        </div>
+
+        <!-- Derecha: Bandeja de estación -->
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:15px;font-weight:800;">Bandeja de estación</h3>
+
+          <div class="tray-group">
+            <p class="tray-label">Panes (coloca arriba y abajo)</p>
+            <div class="tray-grid" id="trayPanes"></div>
+          </div>
+
+          <div class="tray-group">
+            <p class="tray-label">Salsas</p>
+            <div class="tray-grid" id="traySalsas"></div>
+          </div>
+
+          <div class="tray-group">
+            <p class="tray-label">Quesos</p>
+            <div class="tray-grid" id="trayQuesos"></div>
+          </div>
+
+          <div class="tray-group">
+            <p class="tray-label">Carnes</p>
+            <div class="tray-grid" id="trayCarnes"></div>
+          </div>
+
+          <div class="tray-group">
+            <p class="tray-label">Pollos</p>
+            <div class="tray-grid" id="trayPollos"></div>
+          </div>
+
+          <div class="tray-group">
+            <p class="tray-label">Agregados</p>
+            <div class="tray-grid" id="trayAgregados"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRÁCTICA DE VENCIMIENTOS -->
+    <section id="panel-vencimientos" class="hidden">
+      <div class="exp-quiz-card card">
+        <div class="stats-row" style="justify-content:space-between;align-items:center;">
+          <div style="display:flex;gap:8px;">
+            <span class="score-pill" id="expScoreOk">✔ 0</span>
+            <span class="score-pill" id="expScoreTotal" style="background:var(--bg-surface-alt);border-color:var(--border);">Respondidas: 0</span>
+          </div>
+          <select id="expCatFilter" class="order-select" style="min-width:160px;font-size:12.5px;padding:6px 10px;">
+            <option value="Todas">Todas las categorías</option>
+            <option value="En Mesa y Cámara">En Mesa y Cámara</option>
+            <option value="Panes">Panes</option>
+            <option value="En UHC">En UHC</option>
+          </select>
+        </div>
+
+        <div style="padding:14px 0 6px;">
+          <span id="expPromptCat" class="exp-prompt-cat">En Mesa y Cámara</span>
+          <h2 id="expPromptName" class="exp-prompt-name">Tomate</h2>
+        </div>
+
+        <form id="expQuizForm">
+          <input
+            id="expAnswerInput"
+            type="text"
+            class="exp-input"
+            placeholder="Escribí el vencimiento (ej: 2h, 2 horas, 15 min, 1 dia)..."
+            autocomplete="off"
+          />
+          <p class="exp-hint">No hace falta escribir exacto: podés poner <strong>"2h"</strong>, <strong>"2 horas"</strong>, <strong>"1 dia"</strong> o <strong>"15m"</strong>. Si acertás, avanza sola.</p>
+
+          <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-accent">✔ Comprobar</button>
+            <button type="button" id="btnShowExpAnswer" class="btn btn-alt">👀 Ver respuesta</button>
+            <button type="button" id="btnNextExp" class="btn btn-alt" style="margin-left:auto;">Siguiente →</button>
+          </div>
+        </form>
+
+        <div id="expFeedback" class="feedback-box hidden"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var FIREBASE_URL = 'https://guia-cocina-mcd-default-rtdb.firebaseio.com/guia.json';
+
+      var FALLBACK_RECIPES = [
+        { id: 'r1', name: 'Hamburguesa con queso', pan: '1. Regular', ingredients: 'Solo pan regular', protein: '1 queso · 1 carne de 10', notes: '' },
+        { id: 'r2', name: 'Condimentada con queso', pan: '1. Regular', ingredients: 'Kétchup, Mostaza', protein: '1 queso · 1 carne de 10 con cebolla', notes: '' },
+        { id: 'r9', name: '1/4 de libra', pan: '2. 1/4 (Sésamo)', ingredients: 'Kétchup, Mostaza, Cebolla fresca (1/4)', protein: '2 quesos · 1 carne de 1/4', notes: '' },
+        { id: 'r11', name: 'McPollo', pan: '2. 1/4 (Sésamo)', ingredients: 'Mayonesa, Lechuga', protein: '1 medallón McPollo', notes: '' },
+        { id: 'r13', name: 'Big Mac', pan: '3. Big Mac', ingredients: 'Salsa Big Mac, Cebolla deshidratada, Lechuga', protein: '1 queso · 2 carnes de 10', notes: '' },
+        { id: 'r14', name: 'Tasty doble', pan: '4. XL', ingredients: 'Salsa Tasty, Cebolla fresca, Lechuga, Tomate', protein: '3 quesos · 2 carnes de 1/4', notes: '' },
+        { id: 'r20', name: 'Crispy Deluxe', pan: '5. Papa', ingredients: 'Mayonesa, Lechuga, Tomate', protein: '1 pollo Crispy', notes: '' },
+        { id: 'r27', name: 'Ensalada Caesar', pan: 'Ensaladas', ingredients: 'Mix de ensalada Caesar, Queso parmesano, Bacon triturado', protein: 'Huevo, Crispy o Carne 1/4', notes: '' }
+      ];
+
+      var FALLBACK_EXPS = [
+        { id: 'e1', cat: 'En Mesa y Cámara', name: 'Tomate', detail: '2 horas en mesa' },
+        { id: 'e2', cat: 'En Mesa y Cámara', name: 'Lechuga', detail: '2 horas en mesa' },
+        { id: 'e3', cat: 'En Mesa y Cámara', name: 'Cebolla deshidratada (10)', detail: '4 horas en cebolleros' },
+        { id: 'e4', cat: 'En Mesa y Cámara', name: 'Bacon', detail: '6 horas en mesa · 5 días crudo' },
+        { id: 'e5', cat: 'En Mesa y Cámara', name: 'Salsa BigMac', detail: '1 día en mesa' },
+        { id: 'e6', cat: 'En Mesa y Cámara', name: 'Salsa Tasty', detail: '4 horas en mesa · 3 días refrigerado' },
+        { id: 'e7', cat: 'Panes', name: 'Pan fresco (Regular, 1/4, Big Mac, XL)', detail: '12 horas descongelado · 2 días vencimiento' },
+        { id: 'e8', cat: 'Panes', name: 'Pan de Papa', detail: '6 horas descongelado · 2 días vencimiento' },
+        { id: 'e9', cat: 'En UHC', name: 'Carne 10 y 1/4', detail: '15 min en UHC · 1 día freezer' },
+        { id: 'e10', cat: 'En UHC', name: 'Nuggets', detail: '20 min en UHC · 1 día freezer' },
+        { id: 'e11', cat: 'En UHC', name: 'McPollo', detail: '30 min en UHC · 1 día freezer' },
+        { id: 'e12', cat: 'En UHC', name: 'Crispy', detail: '30 min en UHC · 1 día freezer' }
+      ];
+
+      var PAN_ITEMS = [
+        { id: 'pan_regular', label: 'Pan Regular', sesamo: false },
+        { id: 'pan_sesamo', label: 'Pan 1/4 Sésamo', sesamo: true },
+        { id: 'pan_bigmac', label: 'Pan Big Mac', sesamo: true },
+        { id: 'pan_xl', label: 'Pan XL', sesamo: true },
+        { id: 'pan_papa', label: 'Pan de Papa', sesamo: false },
+        { id: 'pan_kayser', label: 'Pan Kayser', sesamo: false }
+      ];
+
+      var TRAY_GROUPS = {
+        salsas: [
+          { id: 'mostaza', label: 'Mostaza', cls: 'c-salsa-mostaza' },
+          { id: 'ketchup', label: 'Kétchup', cls: 'c-salsa-ketchup' },
+          { id: 'mayonesa', label: 'Mayonesa', cls: 'c-salsa-mayo' },
+          { id: 'salsa_tasty', label: 'Salsa Tasty', cls: 'c-salsa-tasty' },
+          { id: 'mequinesse', label: 'Mequinesse', cls: 'c-salsa-mequi' },
+          { id: 'cheddar_fundido', label: 'Cheddar fundido', cls: 'c-salsa-cheddar' },
+          { id: 'big_mac', label: 'Big Mac', cls: 'c-salsa-bigmac' }
+        ],
+        quesos: [
+          { id: 'queso_cheddar', label: 'Cheddar', cls: 'c-queso' },
+          { id: 'queso_blanco', label: 'Blanco', cls: 'c-queso-blanco' }
+        ],
+        carnes: [
+          { id: 'carne_10', label: 'De 10', cls: 'c-carne' },
+          { id: 'carne_10_cebolla', label: 'De 10 c/ cebolla', cls: 'c-carne' },
+          { id: 'carne_14', label: 'De 1/4', cls: 'c-carne' }
+        ],
+        pollos: [
+          { id: 'pollo_crispy', label: 'Crispy', cls: 'c-pollo' },
+          { id: 'pollo_mcpollo', label: 'McPollo', cls: 'c-pollo' }
+        ],
+        agregados: [
+          { id: 'cebolla', label: 'Cebolla', cls: 'c-cebolla' },
+          { id: 'lechuga', label: 'Lechuga', cls: 'c-veg' },
+          { id: 'tomate', label: 'Tomate', cls: 'c-tomate' },
+          { id: 'bacon', label: 'Bacon', cls: 'c-bacon' },
+          { id: 'pepinos', label: 'Pepinos', cls: 'c-pepino' },
+          { id: 'queso_parmesano', label: 'Queso parmesano', cls: 'c-queso-blanco' },
+          { id: 'bacon_triturado', label: 'Bacon triturado', cls: 'c-bacon' },
+          { id: 'cebolla_crispy', label: 'Cebolla crispy', cls: 'c-cebolla' },
+          { id: 'mix_caesar', label: 'Mix ensalada Caesar', cls: 'c-veg' },
+          { id: 'huevo', label: 'Huevo', cls: 'c-huevo' }
+        ]
+      };
+
+      var state = {
+        recipes: FALLBACK_RECIPES.slice(),
+        exps: FALLBACK_EXPS.slice(),
+        activeRecipe: null,
+        selectedPan: null,
+        activeZone: 'bottom', // 'top' o 'bottom'
+        topItems: [],
+        bottomItems: [],
+        buildHits: 0,
+        expCurrent: null,
+        expOk: 0,
+        expTotal: 0,
+        expTimer: null
+      };
+
+      function applyTheme(t) {
+        document.documentElement.setAttribute('data-theme', t);
+        try { localStorage.setItem('mc_sim_theme', t); } catch (e) {}
+        document.querySelectorAll('.theme-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.themeSet === t);
+        });
+      }
+      applyTheme((function () { try { return localStorage.getItem('mc_sim_theme') || 'mcdonalds'; } catch (e) { return 'mcdonalds'; } })());
+
+      document.querySelectorAll('.theme-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyTheme(btn.dataset.themeSet); });
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === tab); });
+          document.getElementById('panel-ensamblado').classList.toggle('hidden', tab !== 'ensamblado');
+          document.getElementById('panel-vencimientos').classList.toggle('hidden', tab !== 'vencimientos');
+        });
+      });
+
+      function norm(s) {
+        return String(s || '')
+          .toLowerCase()
+          .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .trim();
+      }
+
+      function isSaladRecipe(r) {
+        return r && norm(r.pan).indexOf('ensalada') !== -1;
+      }
+
+      function findTrayItem(id) {
+        var found = null;
+        Object.keys(TRAY_GROUPS).forEach(function (g) {
+          TRAY_GROUPS[g].forEach(function (it) { if (it.id === id) found = it; });
+        });
+        return found;
+      }
+
+      function addItemToZone(itemId, zone) {
+        var item = findTrayItem(itemId);
+        if (!item) return;
+        if (zone === 'top' && !isSaladRecipe(state.activeRecipe)) {
+          state.topItems.push(item);
+        } else {
+          state.bottomItems.push(item);
+        }
+        document.getElementById('buildFeedback').classList.add('hidden');
+        renderStation();
+      }
+
+      function renderTray() {
+        // Panes
+        var trayPanes = document.getElementById('trayPanes');
+        trayPanes.innerHTML = PAN_ITEMS.map(function (p) {
+          return '<button type="button" class="ing-btn" data-select-pan="' + p.id + '">' + p.label + '</button>';
+        }).join('');
+        trayPanes.querySelectorAll('[data-select-pan]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            if (isSaladRecipe(state.activeRecipe)) return;
+            var p = PAN_ITEMS.find(function (x) { return x.id === btn.dataset.selectPan; });
+            if (p) {
+              state.selectedPan = p;
+              renderStation();
+            }
+          });
+        });
+
+        // Resto de grupos (arrastrables y tocables)
+        var map = {
+          salsas: 'traySalsas',
+          quesos: 'trayQuesos',
+          carnes: 'trayCarnes',
+          pollos: 'trayPollos',
+          agregados: 'trayAgregados'
+        };
+        Object.keys(map).forEach(function (g) {
+          var el = document.getElementById(map[g]);
+          el.innerHTML = TRAY_GROUPS[g].map(function (it) {
+            return '<button type="button" draggable="true" class="ing-btn" data-ing-id="' + it.id + '">' + it.label + '</button>';
+          }).join('');
+        });
+
+        document.querySelectorAll('[data-ing-id]').forEach(function (btn) {
+          btn.addEventListener('dragstart', function (e) {
+            e.dataTransfer.setData('text/plain', btn.dataset.ingId);
+          });
+          btn.addEventListener('click', function () {
+            var targetZone = isSaladRecipe(state.activeRecipe) ? 'bottom' : state.activeZone;
+            addItemToZone(btn.dataset.ingId, targetZone);
+          });
+        });
+      }
+
+      function setupDropZone(el, zoneName) {
+        el.addEventListener('click', function () {
+          state.activeZone = zoneName;
+          renderStation();
+        });
+        el.addEventListener('dragover', function (e) {
+          e.preventDefault();
+          el.classList.add('drag-over');
+        });
+        el.addEventListener('dragleave', function () {
+          el.classList.remove('drag-over');
+        });
+        el.addEventListener('drop', function (e) {
+          e.preventDefault();
+          el.classList.remove('drag-over');
+          var itemId = e.dataTransfer.getData('text/plain');
+          if (itemId) addItemToZone(itemId, zoneName);
+        });
+      }
+
+      function renderZoneItems(el, items, zoneName, isSalad) {
+        if (!items.length) {
+          if (isSalad) {
+            el.innerHTML = '<span class="bun-placeholder-text">Arrastrá los ingredientes de la ensalada acá</span>';
+          } else if (!state.selectedPan) {
+            el.innerHTML = '<span class="bun-placeholder-text">Elegí un pan en la bandeja</span>';
+          } else {
+            el.innerHTML = '<span class="bun-placeholder-text">' + (zoneName === 'top' ? 'Corona' : 'Base') + '</span>';
+          }
+          return;
+        }
+        el.innerHTML = items.map(function (it, idx) {
+          return '<span class="placed-chip ' + it.cls + '" data-rm-zone="' + zoneName + '" data-rm-idx="' + idx + '" title="Tocá para quitar">' + it.label + ' ✕</span>';
+        }).join('');
+        el.querySelectorAll('[data-rm-idx]').forEach(function (chip) {
+          chip.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var idx = parseInt(chip.dataset.rmIdx, 10);
+            if (chip.dataset.rmZone === 'top') state.topItems.splice(idx, 1);
+            else state.bottomItems.splice(idx, 1);
+            renderStation();
+          });
+        });
+      }
+
+      function renderStation() {
+        var salad = isSaladRecipe(state.activeRecipe);
+        var bunsRow = document.getElementById('bunsRow');
+        var wrapTop = document.getElementById('wrapTop');
+        var zoneTop = document.getElementById('zoneTop');
+        var zoneBottom = document.getElementById('zoneBottom');
+        var labelTop = document.getElementById('labelTop');
+        var labelBottom = document.getElementById('labelBottom');
+        var selectedBunLabel = document.getElementById('selectedBunLabel');
+
+        bunsRow.classList.toggle('single-bowl', salad);
+        wrapTop.classList.toggle('hidden', salad);
+
+        if (salad) {
+          labelBottom.textContent = 'Bowl de Ensalada';
+          labelBottom.classList.add('active-target');
+          zoneBottom.className = 'bun-circle bun-bowl selected-zone';
+          selectedBunLabel.textContent = 'Modo Ensalada (mix caesar, bacon triturado, parmesano, huevo, crispy o carne 1/4)';
+          renderZoneItems(zoneBottom, state.bottomItems, 'bottom', true);
+          return;
+        }
+
+        labelBottom.textContent = 'Base (Abajo)';
+        labelTop.classList.toggle('active-target', state.activeZone === 'top');
+        labelBottom.classList.toggle('active-target', state.activeZone === 'bottom');
+
+        var hasPan = Boolean(state.selectedPan);
+        var isSesamo = hasPan && state.selectedPan.sesamo;
+
+        zoneTop.className = 'bun-circle' + (!hasPan ? ' bun-empty' : (isSesamo ? ' bun-sesamo' : '')) + (state.activeZone === 'top' ? ' selected-zone' : '');
+        zoneBottom.className = 'bun-circle' + (!hasPan ? ' bun-empty' : '') + (state.activeZone === 'bottom' ? ' selected-zone' : '');
+
+        selectedBunLabel.textContent = hasPan ? ('Pan seleccionado: ' + state.selectedPan.label) : 'Sin pan seleccionado';
+
+        renderZoneItems(zoneTop, state.topItems, 'top', false);
+        renderZoneItems(zoneBottom, state.bottomItems, 'bottom', false);
+      }
+
+      function populateRecipeSelect() {
+        var sel = document.getElementById('recipeSelect');
+        sel.innerHTML = state.recipes.map(function (r) {
+          return '<option value="' + r.id + '">' + r.name + ' (' + r.pan + ')</option>';
+        }).join('');
+        if (!state.activeRecipe && state.recipes.length) {
+          setActiveRecipe(state.recipes[0]);
+        }
+      }
+
+      function setActiveRecipe(r) {
+        state.activeRecipe = r;
+        state.selectedPan = null;
+        state.topItems = [];
+        state.bottomItems = [];
+        state.activeZone = 'bottom';
+        document.getElementById('recipeSelect').value = r.id;
+        document.getElementById('activeRecipeTitle').textContent = r.name;
+        document.getElementById('activeRecipePan').textContent = 'Pan / Categoría: ' + r.pan;
+        document.getElementById('recipeHintBox').innerHTML =
+          '<strong>Ingredientes:</strong> ' + (r.ingredients || '—') +
+          (r.protein ? ' · <strong>Proteína / Queso:</strong> ' + r.protein : '') +
+          (r.notes ? ' · <em>' + r.notes + '</em>' : '');
+        document.getElementById('recipeHintBox').classList.add('hidden');
+        document.getElementById('buildFeedback').classList.add('hidden');
+        renderStation();
+      }
+
+      document.getElementById('recipeSelect').addEventListener('change', function (e) {
+        var r = state.recipes.find(function (x) { return x.id === e.target.value; });
+        if (r) setActiveRecipe(r);
+      });
+      document.getElementById('btnRandomRecipe').addEventListener('click', function () {
+        if (!state.recipes.length) return;
+        var r = state.recipes[Math.floor(Math.random() * state.recipes.length)];
+        setActiveRecipe(r);
+      });
+      document.getElementById('btnToggleHint').addEventListener('click', function () {
+        document.getElementById('recipeHintBox').classList.toggle('hidden');
+      });
+      document.getElementById('btnClearPlate').addEventListener('click', function () {
+        state.selectedPan = null;
+        state.topItems = [];
+        state.bottomItems = [];
+        document.getElementById('buildFeedback').classList.add('hidden');
+        renderStation();
+      });
+
+      function expectedCheck(r) {
+        var full = norm((r.pan || '') + ' ' + (r.ingredients || '') + ' ' + (r.protein || ''));
+        var req = [];
+
+        if (isSaladRecipe(r)) {
+          req.push({ id: 'mix_caesar', label: 'Mix ensalada Caesar' });
+          req.push({ id: 'bacon_triturado', label: 'Bacon triturado' });
+          req.push({ id: 'queso_parmesano', label: 'Queso parmesano' });
+          return { pan: null, req: req, anyProtein: ['huevo', 'pollo_crispy', 'carne_14'] };
+        }
+
+        var panId = null;
+        if (full.indexOf('regular') !== -1) panId = 'pan_regular';
+        else if (full.indexOf('1/4') !== -1 && full.indexOf('sesamo') !== -1) panId = 'pan_sesamo';
+        else if (full.indexOf('big mac') !== -1 && full.indexOf('3.') !== -1) panId = 'pan_bigmac';
+        else if (full.indexOf('xl') !== -1) panId = 'pan_xl';
+        else if (full.indexOf('papa') !== -1) panId = 'pan_papa';
+        else if (full.indexOf('kayser') !== -1) panId = 'pan_kayser';
+
+        if (full.indexOf('ketchup') !== -1) req.push({ id: 'ketchup', label: 'Kétchup' });
+        if (full.indexOf('mostaza') !== -1) req.push({ id: 'mostaza', label: 'Mostaza' });
+        if (full.indexOf('mayonesa') !== -1) req.push({ id: 'mayonesa', label: 'Mayonesa' });
+        if (full.indexOf('tasty') !== -1) req.push({ id: 'salsa_tasty', label: 'Salsa Tasty' });
+        if (full.indexOf('mequi') !== -1) req.push({ id: 'mequinesse', label: 'Mequinesse' });
+        if (full.indexOf('cheddar fundido') !== -1) req.push({ id: 'cheddar_fundido', label: 'Cheddar fundido' });
+        if (full.indexOf('salsa big mac') !== -1) req.push({ id: 'big_mac', label: 'Big Mac' });
+
+        if (full.indexOf('queso blanco') !== -1) req.push({ id: 'queso_blanco', label: 'Queso blanco' });
+        else if (full.indexOf('parmesano') !== -1) req.push({ id: 'queso_parmesano', label: 'Queso parmesano' });
+        else if (full.indexOf('queso') !== -1) req.push({ id: 'queso_cheddar', label: 'Queso cheddar' });
+
+        if (full.indexOf('carne de 10') !== -1 && full.indexOf('cebolla') !== -1) req.push({ id: 'carne_10_cebolla', label: 'Carne de 10 c/ cebolla' });
+        else if (full.indexOf('carne de 10') !== -1) req.push({ id: 'carne_10', label: 'Carne de 10' });
+        if (full.indexOf('carne de 1/4') !== -1 || full.indexOf('carnes de 1/4') !== -1 || full.indexOf('carnes 1/4') !== -1) req.push({ id: 'carne_14', label: 'Carne de 1/4' });
+
+        if (full.indexOf('mcpollo') !== -1) req.push({ id: 'pollo_mcpollo', label: 'McPollo' });
+        if (full.indexOf('crispy') !== -1 && full.indexOf('cebolla crispy') === -1) req.push({ id: 'pollo_crispy', label: 'Crispy' });
+
+        if (full.indexOf('lechuga') !== -1) req.push({ id: 'lechuga', label: 'Lechuga' });
+        if (full.indexOf('tomate') !== -1) req.push({ id: 'tomate', label: 'Tomate' });
+        if (full.indexOf('pepino') !== -1) req.push({ id: 'pepinos', label: 'Pepinos' });
+        if (full.indexOf('bacon triturado') !== -1) req.push({ id: 'bacon_triturado', label: 'Bacon triturado' });
+        else if (full.indexOf('bacon') !== -1) req.push({ id: 'bacon', label: 'Bacon' });
+        if (full.indexOf('cebolla crispy') !== -1) req.push({ id: 'cebolla_crispy', label: 'Cebolla crispy' });
+        else if (full.indexOf('cebolla') !== -1 && full.indexOf('con cebolla') === -1) req.push({ id: 'cebolla', label: 'Cebolla' });
+
+        return { pan: panId, req: req, anyProtein: null };
+      }
+
+      document.getElementById('btnCheckBuild').addEventListener('click', function () {
+        if (!state.activeRecipe) return;
+        var fb = document.getElementById('buildFeedback');
+        var allIds = state.topItems.concat(state.bottomItems).map(function (x) { return x.id; });
+        var check = expectedCheck(state.activeRecipe);
+        var errors = [];
+
+        if (check.pan && (!state.selectedPan || state.selectedPan.id !== check.pan)) {
+          var panObj = PAN_ITEMS.find(function (p) { return p.id === check.pan; });
+          errors.push('Pan: ' + (panObj ? panObj.label : check.pan));
+        }
+        check.req.forEach(function (req) {
+          if (allIds.indexOf(req.id) === -1) errors.push(req.label);
+        });
+        if (check.anyProtein) {
+          var hasOne = check.anyProtein.some(function (id) { return allIds.indexOf(id) !== -1; });
+          if (!hasOne) errors.push('Huevo, Crispy o Carne 1/4');
+        }
+
+        fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+        if (!errors.length) {
+          state.buildHits++;
+          document.getElementById('buildScore').textContent = 'Aciertos: ' + state.buildHits;
+          fb.classList.add('fb-ok');
+          fb.innerHTML = '¡Excelente! Armaste correctamente <strong>' + state.activeRecipe.name + '</strong>.';
+        } else {
+          fb.classList.add('fb-err');
+          fb.innerHTML = 'Faltan o corregir: <strong>' + errors.join(', ') + '</strong>.';
+        }
+      });
+
+      // =====================================================================
+      // PRÁCTICA DE VENCIMIENTOS (Siempre random + avance automático)
+      // =====================================================================
+      function extractTimes(str) {
+        var s = norm(str);
+        var matches = [];
+        var re = /(\d+(?:[.,]\d+)?)\s*(m(?:in(?:uto)?s?)?|h(?:s|oras?)?|d(?:ias?)?)\b/g;
+        var m;
+        while ((m = re.exec(s)) !== null) {
+          var n = parseFloat(m[1].replace(',', '.'));
+          var u = m[2][0];
+          var mins = u === 'm' ? n : u === 'h' ? n * 60 : n * 1440;
+          matches.push(mins);
+        }
+        return matches;
+      }
+
+      function pickNextExp() {
+        clearTimeout(state.expTimer);
+        var cat = document.getElementById('expCatFilter').value;
+        var pool = state.exps.filter(function (e) { return cat === 'Todas' || e.cat === cat; });
+        if (!pool.length) return;
+
+        var next = pool[Math.floor(Math.random() * pool.length)];
+        if (pool.length > 1 && state.expCurrent) {
+          var tries = 0;
+          while (next.id === state.expCurrent.id && tries < 6) {
+            next = pool[Math.floor(Math.random() * pool.length)];
+            tries++;
+          }
+        }
+
+        state.expCurrent = next;
+        document.getElementById('expPromptCat').textContent = state.expCurrent.cat;
+        document.getElementById('expPromptName').textContent = state.expCurrent.name;
+        document.getElementById('expAnswerInput').value = '';
+        document.getElementById('expFeedback').classList.add('hidden');
+        document.getElementById('expAnswerInput').focus();
+      }
+
+      document.getElementById('expCatFilter').addEventListener('change', pickNextExp);
+      document.getElementById('btnNextExp').addEventListener('click', pickNextExp);
+      document.getElementById('btnShowExpAnswer').addEventListener('click', function () {
+        if (!state.expCurrent) return;
+        var fb = document.getElementById('expFeedback');
+        fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+        fb.classList.add('fb-ok');
+        fb.innerHTML = 'Respuesta correcta: <strong>' + state.expCurrent.detail + '</strong>';
+      });
+
+      document.getElementById('expQuizForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!state.expCurrent) return;
+        var input = document.getElementById('expAnswerInput').value.trim();
+        if (!input) return;
+
+        var userTimes = extractTimes(input);
+        var realTimes = extractTimes(state.expCurrent.detail);
+        var isMatch = false;
+
+        if (userTimes.length && realTimes.length) {
+          isMatch = userTimes.some(function (ut) { return realTimes.indexOf(ut) !== -1; });
+        } else {
+          isMatch = norm(state.expCurrent.detail).indexOf(norm(input)) !== -1;
+        }
+
+        state.expTotal++;
+        var fb = document.getElementById('expFeedback');
+        fb.classList.remove('hidden', 'fb-ok', 'fb-err');
+
+        if (isMatch) {
+          state.expOk++;
+          fb.classList.add('fb-ok');
+          fb.innerHTML = '¡Correcto! (' + state.expCurrent.detail + ') — Pasando a la siguiente...';
+          clearTimeout(state.expTimer);
+          state.expTimer = setTimeout(pickNextExp, 850);
+        } else {
+          fb.classList.add('fb-err');
+          fb.innerHTML = 'Casi. El vencimiento real es: <strong>' + state.expCurrent.detail + '</strong>';
+        }
+
+        document.getElementById('expScoreOk').textContent = '✔ ' + state.expOk;
+        document.getElementById('expScoreTotal').textContent = 'Respondidas: ' + state.expTotal;
+      });
+
+      function loadFromCloud() {
+        fetch(FIREBASE_URL, { cache: 'no-store' })
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            if (data && Array.isArray(data.recipes) && data.recipes.length) state.recipes = data.recipes;
+            if (data && Array.isArray(data.exps) && data.exps.length) state.exps = data.exps;
+            document.getElementById('syncText').textContent = 'Conectado a tu base';
+            populateRecipeSelect();
+            pickNextExp();
+          })
+          .catch(function () {
+            document.getElementById('syncText').textContent = 'Modo local';
+            populateRecipeSelect();
+            pickNextExp();
+          });
+      }
+
+      setupDropZone(document.getElementById('zoneTop'), 'top');
+      setupDropZone(document.getElementById('zoneBottom'), 'bottom');
+      renderTray();
+      populateRecipeSelect();
+      pickNextExp();
+      loadFromCloud();
+    })();
+  </script>
+</body>
+</html>
