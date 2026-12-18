@@ -569,6 +569,7 @@
         <button type="button" class="tab-btn active" data-tab="recetas">Recetas</button>
         <button type="button" class="tab-btn" data-tab="parrilla">Parrilla y Fritos</button>
         <button type="button" class="tab-btn" data-tab="vencimientos">Vencimientos</button>
+        <button type="button" class="tab-btn" data-tab="guias">Guías</button>
         <button type="button" class="tab-btn" data-tab="turno">Pase de Turno</button>
       </nav>
     </div>
@@ -636,6 +637,17 @@
         <input id="expLocalSearch" type="text" class="exp-local-input" placeholder="Filtrar insumo..." />
       </div>
       <div id="expContainer"></div>
+    </section>
+
+    <section id="panel-guias" class="hidden">
+      <div class="section-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 class="section-title" style="margin:0;">Guías en Video y Fotos</h2>
+          <span id="guidesCount" class="count-label">0 guías</span>
+        </div>
+        <button type="button" id="btnAddGuide" class="btn btn-accent btn-sm admin-only hidden">+ Agregar guía</button>
+      </div>
+      <div id="guidesGrid" class="grid-2"></div>
     </section>
 
     <section id="panel-turno" class="hidden">
@@ -724,11 +736,11 @@
       <form id="recipeForm">
         <input type="hidden" id="recipeId" />
         <div class="form-group">
-          <label class="form-label">Nombre *</label>
-          <input id="recipeName" type="text" class="form-control" required placeholder="Ej: Tasty Doble" />
+          <label class="form-label">Nombre del producto *</label>
+          <input id="recipeName" type="text" class="form-control" required placeholder="Ej: Doble 1/4 de libra" />
         </div>
         <div class="form-group">
-          <label class="form-label">Tipo de pan *</label>
+          <label class="form-label">Tipo de pan / Categoría *</label>
           <select id="recipePan" class="form-control" required>
             <option value="1. Regular">1. Regular</option>
             <option value="2. 1/4 (Sésamo)">2. 1/4 (Sésamo)</option>
@@ -740,8 +752,8 @@
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Ingredientes / salsas (separados por coma) *</label>
-          <textarea id="recipeIngs" rows="2" class="form-control" required placeholder="Ej: Kétchup, Mostaza, Cebolla fresca"></textarea>
+          <label class="form-label">Ingredientes y salsas (separados por coma) *</label>
+          <textarea id="recipeIngs" rows="2" class="form-control" required placeholder="Ej: Kétchup, Mostaza, Cebolla fresca (1/4)"></textarea>
         </div>
         <div class="form-group">
           <label class="form-label">Carne / Pollo / Queso</label>
@@ -749,7 +761,7 @@
         </div>
         <div class="form-group">
           <label class="form-label">Nota clave (opcional)</label>
-          <input id="recipeNote" type="text" class="form-control" placeholder="Ej: Quesos intercalados" />
+          <input id="recipeNote" type="text" class="form-control" placeholder="Ej: Queso intercalado entre las carnes" />
         </div>
         <div class="form-group">
           <label class="form-check">
@@ -758,20 +770,14 @@
           </label>
         </div>
         <div id="recipeTempNoteWrap" class="form-group hidden">
-          <label class="form-label">Nota temporal (se muestra al tocar "i")</label>
-          <textarea id="recipeTempNote" rows="2" class="form-control" placeholder="Esta hamburguesa es temporal/limitada y puede ser retirada del menú."></textarea>
+          <label class="form-label">Mensaje informativo (ícono "i")</label>
+          <textarea id="recipeTempNote" rows="2" class="form-control" placeholder="Esta hamburguesa es una edición temporal/limitada y puede ser retirada del menú en cualquier momento."></textarea>
         </div>
         <div class="form-group">
-          <label class="form-label">Foto del embalaje (opcional)</label>
-          <input id="recipePhotoInput" type="file" accept="image/*" class="form-control" style="padding:7px 10px;font-size:13px;" />
+          <label class="form-label">Fotos del embalaje o armado (podés subir varias)</label>
+          <input id="recipePhotoInput" type="file" accept="image/*" multiple class="form-control" style="padding:7px 10px;font-size:13px;" />
           <input type="hidden" id="recipePhotoData" />
-          <div id="recipePhotoPreviewWrap" class="photo-preview-box hidden">
-            <img id="recipePhotoPreview" src="" alt="Vista previa del embalaje" />
-            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
-              <span style="font-size:12px;font-weight:700;">Foto cargada</span>
-              <button type="button" id="btnRemoveRecipePhoto" class="btn btn-danger btn-sm" style="width:fit-content;">Quitar foto</button>
-            </div>
-          </div>
+          <div id="recipePhotosList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;"></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-alt" data-close="recipeModal">Cancelar</button>
@@ -791,13 +797,62 @@
         </div>
         <button type="button" class="modal-close" data-close="photoModal">✕</button>
       </div>
-      <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-surface-alt);margin-bottom:12px;">
+      <div style="position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-surface-alt);margin-bottom:10px;">
         <img id="photoModalImg" src="" alt="Foto del embalaje" style="width:100%;max-height:48vh;object-fit:contain;display:block;" />
+        <button type="button" id="btnPrevPhoto" class="hidden" style="position:absolute;left:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.65);color:#fff;font-size:18px;font-weight:900;">‹</button>
+        <button type="button" id="btnNextPhoto" class="hidden" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.65);color:#fff;font-size:18px;font-weight:900;">›</button>
+        <span id="photoModalCounter" class="hidden" style="position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:rgba(0,0,0,0.7);color:#fff;"></span>
       </div>
+      <div id="photoModalThumbs" style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;"></div>
       <div id="photoModalDetails" style="display:flex;flex-direction:column;gap:8px;"></div>
       <div class="modal-footer" style="margin-top:14px;">
         <button type="button" class="btn btn-accent" data-close="photoModal">Cerrar</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Modal Guía (Video o Foto) -->
+  <div id="guideModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Agregar Guía (Video o Foto)</h3>
+        <button type="button" class="modal-close" data-close="guideModal">✕</button>
+      </div>
+      <form id="guideForm">
+        <div class="form-group">
+          <label class="form-label">Título *</label>
+          <input id="guideTitle" type="text" class="form-control" required placeholder="Ej: Cómo limpiar la parrilla" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo *</label>
+          <select id="guideType" class="form-control" required>
+            <option value="video">Video (Link de YouTube / Drive / MP4)</option>
+            <option value="foto">Foto (subir desde celular o PC)</option>
+          </select>
+        </div>
+        <div id="guideVideoWrap" class="form-group">
+          <label class="form-label">Link del video *</label>
+          <input id="guideVideoUrl" type="url" class="form-control" placeholder="https://youtube.com/watch?v=... o link de Drive" />
+          <p style="margin:4px 0 0;font-size:11.5px;color:var(--text-muted);">Recomendado: subí el video a YouTube (Oculto) o Google Drive y pegá el enlace acá para que cargue rápido en todos los celulares.</p>
+        </div>
+        <div id="guidePhotoWrap" class="form-group hidden">
+          <label class="form-label">Foto *</label>
+          <input id="guidePhotoInput" type="file" accept="image/*" class="form-control" style="padding:7px 10px;font-size:13px;" />
+          <input type="hidden" id="guidePhotoData" />
+          <div id="guidePhotoPreviewWrap" class="photo-preview-box hidden">
+            <img id="guidePhotoPreview" src="" alt="Vista previa" />
+            <span style="font-size:12px;font-weight:700;">Foto lista para guardar</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Descripción breve (opcional)</label>
+          <textarea id="guideDesc" rows="2" class="form-control" placeholder="Notas o pasos clave..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-alt" data-close="guideModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar guía</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -1074,7 +1129,8 @@
         master: 'mc_clean_v1_master',
         pins: 'mc_clean_v1_pins',
         hygiene: 'mc_clean_v1_hygiene',
-        refs: 'mc_clean_v1_refs'
+        refs: 'mc_clean_v1_refs',
+        guides: 'mc_clean_v1_guides'
       };
       var FIREBASE_URL = 'https://guia-cocina-mcd-default-rtdb.firebaseio.com/guia.json';
       var DEFAULT_HYGIENE = {
@@ -1187,12 +1243,143 @@
         hygiene: safeGet(STORAGE.hygiene, clone(DEFAULT_HYGIENE)),
         refs: safeGet(STORAGE.refs, []),
         refsOpen: false,
+        guides: safeGet(STORAGE.guides, []),
         checklist: safeGet(STORAGE.checklist, {})
       };
 
       if (!Array.isArray(state.pins) || !state.pins.length) state.pins = clone(DEFAULT_PINS);
       if (!state.hygiene || typeof state.hygiene !== 'object') state.hygiene = clone(DEFAULT_HYGIENE);
       if (!Array.isArray(state.refs)) state.refs = [];
+      if (!Array.isArray(state.guides)) state.guides = [];
+
+      var currentRecipePhotos = [];
+      var galleryPhotos = [];
+      var galleryIndex = 0;
+
+      function getRecipePhotos(r) {
+        if (r && Array.isArray(r.photos) && r.photos.length) return r.photos;
+        if (r && r.photo) return [r.photo];
+        return [];
+      }
+
+      function renderRecipeFormPhotos() {
+        var wrap = document.getElementById('recipePhotosList');
+        if (!wrap) return;
+        if (!currentRecipePhotos.length) { wrap.innerHTML = ''; return; }
+        wrap.innerHTML = currentRecipePhotos.map(function (src, idx) {
+          return '<div style="position:relative;width:66px;height:66px;border-radius:10px;overflow:hidden;border:1px solid var(--border-strong);background:var(--bg-surface-alt);">' +
+            '<img src="' + esc(src) + '" alt="Foto ' + (idx + 1) + '" style="width:100%;height:100%;object-fit:cover;display:block;" />' +
+            '<button type="button" data-rm-rphoto="' + idx + '" style="position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;background:rgba(218,41,28,0.92);color:#fff;font-size:11px;font-weight:900;line-height:1;">✕</button>' +
+          '</div>';
+        }).join('');
+        wrap.querySelectorAll('[data-rm-rphoto]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            currentRecipePhotos.splice(parseInt(btn.dataset.rmRphoto, 10), 1);
+            renderRecipeFormPhotos();
+          });
+        });
+      }
+
+      function updatePhotoModalGallery() {
+        var img = document.getElementById('photoModalImg');
+        var prev = document.getElementById('btnPrevPhoto');
+        var next = document.getElementById('btnNextPhoto');
+        var counter = document.getElementById('photoModalCounter');
+        var thumbs = document.getElementById('photoModalThumbs');
+        if (!galleryPhotos.length) return;
+        img.src = galleryPhotos[galleryIndex];
+        var multi = galleryPhotos.length > 1;
+        prev.classList.toggle('hidden', !multi);
+        next.classList.toggle('hidden', !multi);
+        counter.classList.toggle('hidden', !multi);
+        if (multi) {
+          counter.textContent = (galleryIndex + 1) + ' / ' + galleryPhotos.length;
+          thumbs.innerHTML = galleryPhotos.map(function (src, i) {
+            return '<img src="' + esc(src) + '" data-gal-idx="' + i + '" style="width:46px;height:46px;object-fit:cover;border-radius:8px;cursor:pointer;border:2px solid ' + (i === galleryIndex ? 'var(--accent)' : 'var(--border)') + ';flex-shrink:0;" />';
+          }).join('');
+          thumbs.querySelectorAll('[data-gal-idx]').forEach(function (t) {
+            t.addEventListener('click', function () {
+              galleryIndex = parseInt(t.dataset.galIdx, 10);
+              updatePhotoModalGallery();
+            });
+          });
+        } else {
+          thumbs.innerHTML = '';
+        }
+      }
+
+      function toEmbedUrl(url) {
+        var u = String(url || '').trim();
+        var yt = u.match(/(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+        if (yt) return { type: 'iframe', src: 'https://www.youtube.com/embed/' + yt[1] };
+        var gd = u.match(/drive\.google\.com\/file\/d\/([^/]+)/);
+        if (gd) return { type: 'iframe', src: 'https://drive.google.com/file/d/' + gd[1] + '/preview' };
+        if (/\.(mp4|webm|ogg)(\?|$)/i.test(u)) return { type: 'video', src: u };
+        return { type: 'link', src: u };
+      }
+
+      function renderGuides() {
+        var grid = document.getElementById('guidesGrid');
+        var count = document.getElementById('guidesCount');
+        if (!grid || !count) return;
+        var q = state.search.toLowerCase().trim();
+        var list = state.guides.filter(function (g) {
+          return !q || (g.title + ' ' + (g.desc || '') + ' ' + g.type).toLowerCase().indexOf(q) !== -1;
+        });
+        count.textContent = list.length + (list.length === 1 ? ' guía' : ' guías');
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty-state">Todavía no hay guías en video o foto cargadas.</div>';
+          return;
+        }
+        var isAdmin = state.adminRole !== null;
+        grid.innerHTML = list.map(function (g) {
+          var media = '';
+          if (g.type === 'foto' && g.photo) {
+            media = '<div class="recipe-thumb-wrap" data-open-guide-photo="' + esc(g.id) + '">' +
+              '<img src="' + esc(g.photo) + '" alt="' + esc(g.title) + '" loading="lazy" />' +
+              '<span class="recipe-thumb-badge">Ampliar</span></div>';
+          } else if (g.type === 'video' && g.url) {
+            var emb = toEmbedUrl(g.url);
+            if (emb.type === 'iframe') {
+              media = '<div style="position:relative;padding-top:56.25%;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:#000;">' +
+                '<iframe src="' + esc(emb.src) + '" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;border:0;"></iframe></div>';
+            } else if (emb.type === 'video') {
+              media = '<video src="' + esc(emb.src) + '" controls playsinline style="width:100%;border-radius:12px;border:1px solid var(--border);background:#000;max-height:260px;"></video>';
+            } else {
+              media = '<a href="' + esc(emb.src) + '" target="_blank" rel="noopener noreferrer" class="btn btn-accent" style="text-decoration:none;width:100%;">▶ Abrir video</a>';
+            }
+          }
+          return '<article class="card">' +
+            '<div style="display:flex;flex-direction:column;gap:10px;">' +
+              '<div class="card-top"><h3 class="card-title">' + esc(g.title) + '</h3>' +
+              '<span class="pan-pill">' + (g.type === 'video' ? 'Video' : 'Foto') + '</span></div>' +
+              media +
+              (g.desc ? '<p class="card-note">' + esc(g.desc) + '</p>' : '') +
+            '</div>' +
+            (isAdmin ? '<div class="card-actions" style="justify-content:flex-end;">' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-guide="' + esc(g.id) + '">Eliminar</button></div>' : '') +
+          '</article>';
+        }).join('');
+
+        grid.querySelectorAll('[data-open-guide-photo]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var g = state.guides.find(function (x) { return x.id === el.dataset.openGuidePhoto; });
+            if (!g || !g.photo) return;
+            galleryPhotos = [g.photo]; galleryIndex = 0;
+            document.getElementById('photoModalTitle').textContent = g.title;
+            document.getElementById('photoModalPan').textContent = 'Guía · Foto';
+            document.getElementById('photoModalDetails').innerHTML = g.desc ? '<p class="card-note">' + esc(g.desc) + '</p>' : '';
+            updatePhotoModalGallery();
+            openModal('photoModal');
+          });
+        });
+        grid.querySelectorAll('[data-del-guide]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.guides = state.guides.filter(function (x) { return x.id !== btn.dataset.delGuide; });
+            persist(); renderGuides(); toast('Guía eliminada');
+          });
+        });
+      }
 
       function syncToCloud() {
         var payload = {
@@ -1201,6 +1388,7 @@
           exps: state.exps,
           hygiene: state.hygiene,
           refs: state.refs,
+          guides: state.guides,
           pins: state.pins,
           master: safeGet(STORAGE.master, null),
           updatedAt: new Date().toISOString()
@@ -1222,6 +1410,7 @@
             if (Array.isArray(data.exps)) state.exps = data.exps;
             if (data.hygiene && typeof data.hygiene === 'object') state.hygiene = data.hygiene;
             if (Array.isArray(data.refs)) state.refs = data.refs;
+            if (Array.isArray(data.guides)) state.guides = data.guides;
             if (Array.isArray(data.pins) && data.pins.length) state.pins = data.pins;
             if (data.master && typeof data.master === 'object') safeSet(STORAGE.master, data.master);
             safeSet(STORAGE.recipes, state.recipes);
@@ -1229,6 +1418,7 @@
             safeSet(STORAGE.exps, state.exps);
             safeSet(STORAGE.hygiene, state.hygiene);
             safeSet(STORAGE.refs, state.refs);
+            safeSet(STORAGE.guides, state.guides);
             safeSet(STORAGE.pins, state.pins);
             renderAll();
           })
@@ -1241,6 +1431,7 @@
         safeSet(STORAGE.exps, state.exps);
         safeSet(STORAGE.hygiene, state.hygiene);
         safeSet(STORAGE.refs, state.refs);
+        safeSet(STORAGE.guides, state.guides);
         safeSet(STORAGE.checklist, state.checklist);
         safeSet(STORAGE.pins, state.pins);
         syncToCloud();
@@ -1433,7 +1624,8 @@
         grid.innerHTML = list.map(function (r) {
           var pills = (r.ingredients && r.ingredients !== '—') ? r.ingredients.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
           var isTemp = Boolean(r.esTemporal);
-          var hasPhoto = Boolean(r.photo);
+          var photos = getRecipePhotos(r);
+          var hasPhoto = photos.length > 0;
 
           return '<article class="card' + (isTemp ? ' card-temporal' : '') + '">' +
             '<div style="display:flex;flex-direction:column;gap:10px;">' +
@@ -1443,9 +1635,9 @@
                 '<span class="pan-pill">' + esc(r.pan) + '</span></div>' +
               (r.protein ? '<div class="protein-box">' + esc(r.protein) + '</div>' : '') +
               (pills.length ? '<div class="pills-list">' + pills.map(function (p) { return '<span class="ing-pill ' + getIngClass(p) + '">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
-              (hasPhoto ? '<div class="recipe-thumb-wrap" data-open-recipe="' + esc(r.id) + '" title="Tocá para ver la foto en grande">' +
-                '<img src="' + esc(r.photo) + '" alt="Embalaje ' + esc(r.name) + '" loading="lazy" />' +
-                '<span class="recipe-thumb-badge">Ampliar</span></div>' : '') +
+              (hasPhoto ? '<div class="recipe-thumb-wrap" data-open-recipe="' + esc(r.id) + '" title="Tocá para ver las fotos en grande">' +
+                '<img src="' + esc(photos[0]) + '" alt="Embalaje ' + esc(r.name) + '" loading="lazy" />' +
+                '<span class="recipe-thumb-badge">' + (photos.length > 1 ? ('1/' + photos.length + ' · Ampliar') : 'Ampliar') + '</span></div>' : '') +
               (r.notes ? '<p class="card-note">' + esc(r.notes) + '</p>' : '') +
             '</div>' +
             (isAdmin ? '<div class="card-actions" style="justify-content:space-between;flex-wrap:wrap;">' +
@@ -1466,13 +1658,15 @@
             var r = state.recipes.find(function (x) { return x.id === el.dataset.openRecipe; });
             if (!r) return;
             var pills = (r.ingredients && r.ingredients !== '—') ? r.ingredients.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+            galleryPhotos = getRecipePhotos(r);
+            galleryIndex = 0;
             document.getElementById('photoModalTitle').textContent = r.name;
             document.getElementById('photoModalPan').textContent = r.pan;
-            document.getElementById('photoModalImg').src = r.photo || '';
             document.getElementById('photoModalDetails').innerHTML =
               (r.protein ? '<div class="protein-box">' + esc(r.protein) + '</div>' : '') +
               (pills.length ? '<div class="pills-list">' + pills.map(function (p) { return '<span class="ing-pill ' + getIngClass(p) + '">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
               (r.notes ? '<p class="card-note" style="margin:2px 0 0;">' + esc(r.notes) + '</p>' : '');
+            updatePhotoModalGallery();
             openModal('photoModal');
           });
         });
@@ -1636,7 +1830,7 @@
 
       function renderAll() {
         syncAdminUI(); renderRefs(); renderPanChips(); renderRecipes();
-        renderCooks(); renderExpChips(); renderExps(); renderChecklist();
+        renderCooks(); renderExpChips(); renderExps(); renderGuides(); renderChecklist();
       }
 
       function renderPinsList() {
@@ -1677,9 +1871,6 @@
 
       function openRecipeForm(id) {
         var photoInput = document.getElementById('recipePhotoInput');
-        var photoData = document.getElementById('recipePhotoData');
-        var photoWrap = document.getElementById('recipePhotoPreviewWrap');
-        var photoImg = document.getElementById('recipePhotoPreview');
         if (photoInput) photoInput.value = '';
         if (id) {
           var r = state.recipes.find(function (x) { return x.id === id; });
@@ -1695,9 +1886,7 @@
           document.getElementById('recipeTemporal').checked = isTemp;
           document.getElementById('recipeTempNoteWrap').classList.toggle('hidden', !isTemp);
           document.getElementById('recipeTempNote').value = r.temporalNote || (isTemp ? DEFAULT_TEMP_MSG : '');
-          photoData.value = r.photo || '';
-          if (r.photo) { photoImg.src = r.photo; photoWrap.classList.remove('hidden'); }
-          else { photoImg.src = ''; photoWrap.classList.add('hidden'); }
+          currentRecipePhotos = getRecipePhotos(r).slice();
         } else {
           document.getElementById('recipeModalTitle').textContent = 'Nueva receta';
           document.getElementById('recipeForm').reset();
@@ -1705,8 +1894,9 @@
           document.getElementById('recipeTemporal').checked = false;
           document.getElementById('recipeTempNoteWrap').classList.add('hidden');
           document.getElementById('recipeTempNote').value = '';
-          photoData.value = ''; photoImg.src = ''; photoWrap.classList.add('hidden');
+          currentRecipePhotos = [];
         }
+        renderRecipeFormPhotos();
         openModal('recipeModal');
       }
 
@@ -1757,7 +1947,7 @@
         btn.addEventListener('click', function () {
           state.tab = btn.dataset.tab;
           document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === state.tab); });
-          ['recetas', 'parrilla', 'vencimientos', 'turno'].forEach(function (t) {
+          ['recetas', 'parrilla', 'vencimientos', 'guias', 'turno'].forEach(function (t) {
             document.getElementById('panel-' + t).classList.toggle('hidden', t !== state.tab);
           });
         });
@@ -1768,11 +1958,11 @@
       searchEl.addEventListener('input', function () {
         state.search = searchEl.value;
         clearEl.classList.toggle('hidden', !state.search);
-        renderRecipes(); renderCooks(); renderExps();
+        renderRecipes(); renderCooks(); renderExps(); renderGuides();
       });
       clearEl.addEventListener('click', function () {
         searchEl.value = ''; state.search = ''; clearEl.classList.add('hidden');
-        renderRecipes(); renderCooks(); renderExps();
+        renderRecipes(); renderCooks(); renderExps(); renderGuides();
       });
       document.getElementById('expLocalSearch').addEventListener('input', function (e) {
         state.expSearch = e.target.value; renderExps();
@@ -1832,6 +2022,43 @@
         state.recipes.forEach(function (r) { delete r.order; });
         persist(); renderRecipes(); toast('Orden automático restablecido');
       });
+      document.getElementById('btnBarAddRecipe').addEventListener('click', function () {
+        openRecipeForm(null);
+      });
+      document.getElementById('btnBarAddCook').addEventListener('click', function () {
+        openCookForm(null, 'parrilla');
+      });
+      document.getElementById('btnBarAddExp').addEventListener('click', function () {
+        openExpForm(null, 'En Mesa y Cámara');
+      });
+      document.querySelectorAll('[data-add-cook]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          openCookForm(null, btn.dataset.addCook);
+        });
+      });
+      document.getElementById('btnEditHygiene').addEventListener('click', function () {
+        var h = state.hygiene || DEFAULT_HYGIENE;
+        document.getElementById('hygieneInputTitle').value = h.title || DEFAULT_HYGIENE.title;
+        document.getElementById('hygieneInputP1').value = h.p1 || '';
+        document.getElementById('hygieneInputP2').value = h.p2 || '';
+        openModal('hygieneModal');
+      });
+      document.getElementById('hygieneForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        state.hygiene = {
+          title: document.getElementById('hygieneInputTitle').value.trim() || DEFAULT_HYGIENE.title,
+          p1: document.getElementById('hygieneInputP1').value.trim(),
+          p2: document.getElementById('hygieneInputP2').value.trim()
+        };
+        persist(); closeModal('hygieneModal'); renderHygiene(); toast('Seguridad e higiene actualizada');
+      });
+      document.getElementById('recipeTemporal').addEventListener('change', function (e) {
+        var wrap = document.getElementById('recipeTempNoteWrap');
+        wrap.classList.toggle('hidden', !e.target.checked);
+        if (e.target.checked && !document.getElementById('recipeTempNote').value.trim()) {
+          document.getElementById('recipeTempNote').value = DEFAULT_TEMP_MSG;
+        }
+      });
       document.getElementById('btnSaveMaster').addEventListener('click', function () {
         if (state.adminRole !== 'super_admin') return;
         safeSet(STORAGE.master, { recipes: state.recipes, cooks: state.cooks, exps: state.exps, hygiene: state.hygiene });
@@ -1868,62 +2095,77 @@
       });
       document.getElementById('refForm').addEventListener('submit', function (e) {
         e.preventDefault();
+        var title = document.getElementById('refTitle').value.trim();
+        var cat = document.getElementById('refCat').value;
         var photo = document.getElementById('refPhotoData').value;
-        if (!photo) { toast('Seleccioná una foto primero'); return; }
-        state.refs.push({
-          id: 'ref_' + Date.now(),
-          title: document.getElementById('refTitle').value.trim(),
-          cat: document.getElementById('refCat').value,
-          photo: photo
-        });
-        state.refsOpen = true; persist(); closeModal('refModal'); renderRefs(); toast('Foto de referencia guardada');
+        if (!photo) { toast('Seleccioná una foto'); return; }
+        state.refs.push({ id: 'ref_' + Date.now(), title: title, cat: cat, photo: photo });
+        persist(); closeModal('refModal'); renderRefs(); toast('Foto agregada');
       });
 
-      document.getElementById('btnEditHygiene').addEventListener('click', function () {
-        var h = state.hygiene || DEFAULT_HYGIENE;
-        document.getElementById('hygieneInputTitle').value = h.title || '';
-        document.getElementById('hygieneInputP1').value = h.p1 || '';
-        document.getElementById('hygieneInputP2').value = h.p2 || '';
-        openModal('hygieneModal');
+      document.getElementById('btnPrevPhoto').addEventListener('click', function () {
+        if (galleryPhotos.length < 2) return;
+        galleryIndex = (galleryIndex - 1 + galleryPhotos.length) % galleryPhotos.length;
+        updatePhotoModalGallery();
       });
-      document.getElementById('hygieneForm').addEventListener('submit', function (e) {
-        e.preventDefault();
-        state.hygiene = {
-          title: document.getElementById('hygieneInputTitle').value.trim(),
-          p1: document.getElementById('hygieneInputP1').value.trim(),
-          p2: document.getElementById('hygieneInputP2').value.trim()
-        };
-        persist(); closeModal('hygieneModal'); renderHygiene(); toast('Seguridad e higiene actualizada');
+      document.getElementById('btnNextPhoto').addEventListener('click', function () {
+        if (galleryPhotos.length < 2) return;
+        galleryIndex = (galleryIndex + 1) % galleryPhotos.length;
+        updatePhotoModalGallery();
       });
 
-      document.getElementById('btnBarAddRecipe').addEventListener('click', function () { openRecipeForm(null); });
-      document.getElementById('btnBarAddCook').addEventListener('click', function () { openCookForm(null, 'parrilla'); });
-      document.getElementById('btnBarAddExp').addEventListener('click', function () { openExpForm(null, 'En Mesa y Cámara'); });
-      document.querySelectorAll('[data-add-cook]').forEach(function (btn) {
-        btn.addEventListener('click', function () { openCookForm(null, btn.dataset.addCook); });
+      document.getElementById('btnAddGuide').addEventListener('click', function () {
+        document.getElementById('guideForm').reset();
+        document.getElementById('guidePhotoData').value = '';
+        document.getElementById('guidePhotoPreview').src = '';
+        document.getElementById('guidePhotoPreviewWrap').classList.add('hidden');
+        document.getElementById('guideVideoWrap').classList.remove('hidden');
+        document.getElementById('guidePhotoWrap').classList.add('hidden');
+        openModal('guideModal');
       });
-
-      document.getElementById('recipeTemporal').addEventListener('change', function (e) {
-        var wrap = document.getElementById('recipeTempNoteWrap');
-        wrap.classList.toggle('hidden', !e.target.checked);
-        var note = document.getElementById('recipeTempNote');
-        if (e.target.checked && !note.value.trim()) note.value = DEFAULT_TEMP_MSG;
+      document.getElementById('guideType').addEventListener('change', function (e) {
+        var isFoto = e.target.value === 'foto';
+        document.getElementById('guideVideoWrap').classList.toggle('hidden', isFoto);
+        document.getElementById('guidePhotoWrap').classList.toggle('hidden', !isFoto);
       });
-      document.getElementById('recipePhotoInput').addEventListener('change', function (e) {
+      document.getElementById('guidePhotoInput').addEventListener('change', function (e) {
         var file = e.target.files && e.target.files[0]; if (!file) return;
-        compressImageFile(file, 520, 0.72, function (dataUrl) {
+        compressImageFile(file, 560, 0.72, function (dataUrl) {
           if (!dataUrl) { toast('No se pudo leer la imagen'); return; }
-          document.getElementById('recipePhotoData').value = dataUrl;
-          document.getElementById('recipePhotoPreview').src = dataUrl;
-          document.getElementById('recipePhotoPreviewWrap').classList.remove('hidden');
-          toast('Foto lista para guardar');
+          document.getElementById('guidePhotoData').value = dataUrl;
+          document.getElementById('guidePhotoPreview').src = dataUrl;
+          document.getElementById('guidePhotoPreviewWrap').classList.remove('hidden');
         });
       });
-      document.getElementById('btnRemoveRecipePhoto').addEventListener('click', function () {
-        document.getElementById('recipePhotoInput').value = '';
-        document.getElementById('recipePhotoData').value = '';
-        document.getElementById('recipePhotoPreview').src = '';
-        document.getElementById('recipePhotoPreviewWrap').classList.add('hidden');
+      document.getElementById('guideForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var type = document.getElementById('guideType').value;
+        var title = document.getElementById('guideTitle').value.trim();
+        var desc = document.getElementById('guideDesc').value.trim();
+        if (type === 'video') {
+          var url = document.getElementById('guideVideoUrl').value.trim();
+          if (!url) { toast('Pegá el link del video'); return; }
+          state.guides.unshift({ id: 'g_' + Date.now(), type: 'video', title: title, url: url, desc: desc });
+        } else {
+          var photo = document.getElementById('guidePhotoData').value;
+          if (!photo) { toast('Seleccioná una foto'); return; }
+          state.guides.unshift({ id: 'g_' + Date.now(), type: 'foto', title: title, photo: photo, desc: desc });
+        }
+        persist(); closeModal('guideModal'); renderGuides(); toast('Guía agregada');
+      });
+
+      document.getElementById('recipePhotoInput').addEventListener('change', function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        if (!files.length) return;
+        files.forEach(function (file) {
+          compressImageFile(file, 520, 0.72, function (dataUrl) {
+            if (!dataUrl) return;
+            currentRecipePhotos.push(dataUrl);
+            renderRecipeFormPhotos();
+          });
+        });
+        e.target.value = '';
+        toast('Foto(s) agregada(s)');
       });
 
       document.getElementById('recipeForm').addEventListener('submit', function (e) {
@@ -1940,7 +2182,8 @@
           notes: document.getElementById('recipeNote').value.trim(),
           esTemporal: isTemp,
           temporalNote: isTemp ? (document.getElementById('recipeTempNote').value.trim() || DEFAULT_TEMP_MSG) : '',
-          photo: document.getElementById('recipePhotoData').value || ''
+          photos: currentRecipePhotos.slice(),
+          photo: currentRecipePhotos[0] || ''
         };
         if (existing && typeof existing.order === 'number') item.order = existing.order;
         if (id) { state.recipes = state.recipes.map(function (x) { return x.id === id ? item : x; }); toast('Receta actualizada'); }
