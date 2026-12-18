@@ -896,10 +896,18 @@
       });
 
       function expectedCheck(r) {
+        var nameNorm = norm(r.name || '');
+        var ingNorm = norm(r.ingredients || '');
+        var protNorm = norm(r.protein || '');
         var full = norm((r.pan || '') + ' ' + (r.ingredients || '') + ' ' + (r.protein || ''));
         var req = [];
 
         if (isSaladRecipe(r)) {
+          if (nameNorm.indexOf('side salad') !== -1 || nameNorm.indexOf('acompanamiento') !== -1) {
+            req.push({ id: 'mix_caesar', label: 'Mix ensalada Caesar' });
+            req.push({ id: 'tomate', label: 'Tomate' });
+            return { pan: null, req: req, anyProtein: null };
+          }
           req.push({ id: 'mix_caesar', label: 'Mix ensalada Caesar' });
           req.push({ id: 'bacon_triturado', label: 'Bacon triturado' });
           req.push({ id: 'queso_parmesano', label: 'Queso parmesano' });
@@ -926,9 +934,20 @@
         else if (full.indexOf('parmesano') !== -1) req.push({ id: 'queso_parmesano', label: 'Queso parmesano' });
         else if (full.indexOf('queso') !== -1) req.push({ id: 'queso_cheddar', label: 'Queso cheddar' });
 
-        if (full.indexOf('carne de 10') !== -1 && full.indexOf('cebolla') !== -1) req.push({ id: 'carne_10_cebolla', label: 'Carne de 10 c/ cebolla' });
-        else if (full.indexOf('carne de 10') !== -1) req.push({ id: 'carne_10', label: 'Carne de 10' });
-        if (full.indexOf('carne de 1/4') !== -1 || full.indexOf('carnes de 1/4') !== -1 || full.indexOf('carnes 1/4') !== -1) req.push({ id: 'carne_14', label: 'Carne de 1/4' });
+        // Carne de 10: solo es "con cebolla" si lo dice literalmente en la proteína
+        if (
+          protNorm.indexOf('carne de 10 con cebolla') !== -1 ||
+          protNorm.indexOf('carnes de 10 con cebolla') !== -1 ||
+          protNorm.indexOf('de 10 c/ cebolla') !== -1
+        ) {
+          req.push({ id: 'carne_10_cebolla', label: 'Carne de 10 c/ cebolla' });
+        } else if (full.indexOf('carne de 10') !== -1 || full.indexOf('carnes de 10') !== -1) {
+          req.push({ id: 'carne_10', label: 'Carne de 10' });
+        }
+
+        if (full.indexOf('carne de 1/4') !== -1 || full.indexOf('carnes de 1/4') !== -1 || full.indexOf('carnes 1/4') !== -1) {
+          req.push({ id: 'carne_14', label: 'Carne de 1/4' });
+        }
 
         if (full.indexOf('mcpollo') !== -1) req.push({ id: 'pollo_mcpollo', label: 'McPollo' });
         if (full.indexOf('crispy') !== -1 && full.indexOf('cebolla crispy') === -1) req.push({ id: 'pollo_crispy', label: 'Crispy' });
@@ -938,8 +957,18 @@
         if (full.indexOf('pepino') !== -1) req.push({ id: 'pepinos', label: 'Pepinos' });
         if (full.indexOf('bacon triturado') !== -1) req.push({ id: 'bacon_triturado', label: 'Bacon triturado' });
         else if (full.indexOf('bacon') !== -1) req.push({ id: 'bacon', label: 'Bacon' });
-        if (full.indexOf('cebolla crispy') !== -1) req.push({ id: 'cebolla_crispy', label: 'Cebolla crispy' });
-        else if (full.indexOf('cebolla') !== -1 && full.indexOf('con cebolla') === -1) req.push({ id: 'cebolla', label: 'Cebolla' });
+
+        // Cebolla aparte: solo buscar en "ingredients", ignorando "con cebolla" / "sin cebolla"
+        if (ingNorm.indexOf('cebolla crispy') !== -1) {
+          req.push({ id: 'cebolla_crispy', label: 'Cebolla crispy' });
+        } else {
+          var ingClean = ingNorm
+            .replace(/sin\s+cebolla/g, '')
+            .replace(/con\s+cebolla/g, '');
+          if (ingClean.indexOf('cebolla') !== -1) {
+            req.push({ id: 'cebolla', label: 'Cebolla' });
+          }
+        }
 
         return { pan: panId, req: req, anyProtein: null };
       }
