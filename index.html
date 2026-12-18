@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Guía Interactiva de Cocina — McDonald's</title>
+  <meta name="theme-color" content="#DA291C" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Cocina McD" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     /* =====================================================================
        VARIABLES DE TEMA (3 Temas: McDonald's, Claro, Oscuro)
@@ -880,6 +885,52 @@
       font-size: 14px;
       line-height: 1.5;
     }
+
+    /* =====================================================================
+       BANNER DE INSTALACIÓN COMO APP (PWA)
+       ===================================================================== */
+    .install-banner {
+      position: fixed;
+      bottom: 14px;
+      left: 14px;
+      right: 14px;
+      max-width: 480px;
+      margin: 0 auto;
+      background-color: var(--bg-surface);
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-md);
+      z-index: 85;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .install-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .install-banner-text { min-width: 0; }
+    .install-banner-title {
+      margin: 0;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+    .install-banner-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .install-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
   </style>
 </head>
 <body>
@@ -1015,6 +1066,21 @@
   <div id="toast" class="toast hidden" role="status">
     <span style="width:8px;height:8px;border-radius:50%;background:#FFBC0D;display:inline-block;"></span>
     <span id="toastText">Listo</span>
+  </div>
+
+  <!-- Banner flotante de instalación como App (PWA) -->
+  <div id="installBanner" class="install-banner hidden" role="dialog" aria-label="Instalar aplicación">
+    <div class="install-banner-left">
+      <div class="brand-logo" style="width:36px;height:36px;font-size:18px;" aria-hidden="true">M</div>
+      <div class="install-banner-text">
+        <p class="install-banner-title">Instalar Guía de Cocina</p>
+        <p id="installBannerDesc" class="install-banner-desc">Agregala al inicio para usarla como app.</p>
+      </div>
+    </div>
+    <div class="install-banner-actions">
+      <button type="button" id="btnInstallApp" class="btn btn-accent btn-sm">Instalar</button>
+      <button type="button" id="btnDismissInstall" class="modal-close" style="width:28px;height:28px;" aria-label="Cerrar aviso">✕</button>
+    </div>
   </div>
 
   <!-- Modal PIN Admin -->
@@ -2169,6 +2235,62 @@
       applyTheme(state.theme);
       renderAll();
       loadFromCloud();
+
+      // ===================================================================
+      // REGISTRO PWA Y BANNER AUTOMÁTICO DE INSTALACIÓN
+      // ===================================================================
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+
+      var installBanner = document.getElementById('installBanner');
+      var installDesc = document.getElementById('installBannerDesc');
+      var btnInstallApp = document.getElementById('btnInstallApp');
+      var btnDismissInstall = document.getElementById('btnDismissInstall');
+      var deferredPrompt = null;
+
+      var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      var dismissed = safeGetStr('mc_install_dismissed', '') === '1';
+
+      if (!isStandalone && !dismissed) {
+        // Android / Chrome: captura el evento nativo de instalación
+        window.addEventListener('beforeinstallprompt', function (e) {
+          e.preventDefault();
+          deferredPrompt = e;
+          installDesc.textContent = 'Agregala a tu inicio para abrirla como app.';
+          btnInstallApp.classList.remove('hidden');
+          installBanner.classList.remove('hidden');
+        });
+
+        // iPhone / Safari: muestra instrucciones rápidas
+        if (isIOS) {
+          installDesc.textContent = 'Tocá "Compartir" (↑) y elegí "Agregar a inicio".';
+          btnInstallApp.classList.add('hidden');
+          installBanner.classList.remove('hidden');
+        }
+      }
+
+      btnInstallApp.addEventListener('click', function () {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function () {
+          deferredPrompt = null;
+          installBanner.classList.add('hidden');
+        });
+      });
+
+      btnDismissInstall.addEventListener('click', function () {
+        installBanner.classList.add('hidden');
+        safeSetStr('mc_install_dismissed', '1');
+      });
+
+      window.addEventListener('appinstalled', function () {
+        installBanner.classList.add('hidden');
+        toast('¡App instalada en tu inicio!');
+      });
     })();
   </script>
 </body>
