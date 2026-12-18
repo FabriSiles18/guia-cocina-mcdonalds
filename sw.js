@@ -1,4 +1,4 @@
-const CACHE = 'cocina-mcd-v2';
+const CACHE = 'cocina-mcd-v3';
 self.addEventListener('install', (e) => {
   e.waitUntil(
     caches.open(CACHE).then((c) =>
