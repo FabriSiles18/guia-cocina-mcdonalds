@@ -2253,21 +2253,27 @@
 
       var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+      var isAndroid = /Android/i.test(navigator.userAgent);
       var dismissed = safeGetStr('mc_install_dismissed', '') === '1';
 
       if (!isStandalone && !dismissed) {
-        // Android / Chrome: captura el evento nativo de instalación
+        // Android / Chrome: captura el evento nativo de instalación cuando esté listo
         window.addEventListener('beforeinstallprompt', function (e) {
           e.preventDefault();
           deferredPrompt = e;
-          installDesc.textContent = 'Agregala a tu inicio para abrirla como app.';
+          installDesc.textContent = 'Tocá "Instalar" para agregarla a tu pantalla de inicio.';
           btnInstallApp.classList.remove('hidden');
           installBanner.classList.remove('hidden');
         });
 
-        // iPhone / Safari: muestra instrucciones rápidas
+        // iPhone / Safari: instrucciones rápidas
         if (isIOS) {
           installDesc.textContent = 'Tocá "Compartir" (↑) y elegí "Agregar a inicio".';
+          btnInstallApp.classList.add('hidden');
+          installBanner.classList.remove('hidden');
+        } else if (isAndroid) {
+          // Respaldo en Android por si el navegador aún no habilita el prompt automático
+          installDesc.textContent = 'Tocá el menú (⋮) y elegí "Agregar a pantalla principal".';
           btnInstallApp.classList.add('hidden');
           installBanner.classList.remove('hidden');
         }
