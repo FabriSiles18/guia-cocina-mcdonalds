@@ -1,0 +1,2136 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="mcdonalds">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guía Interactiva de Cocina — McDonald's</title>
+  <style>
+    /* =====================================================================
+       VARIABLES DE TEMA (3 Temas: McDonald's, Claro, Oscuro)
+       Sin dependencias externas para carga instantánea y 100% estable.
+       ===================================================================== */
+    :root, [data-theme="mcdonalds"] {
+      --bg-page: #F9F7F2;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #F3EFE6;
+      --border: #E6E1D6;
+      --border-strong: #D5CEBF;
+      --text-main: #1E1E1E;
+      --text-muted: #5F5B53;
+      --accent: #FFBC0D;
+      --accent-hover: #E5A900;
+      --accent-text: #1E1E1E;
+      --accent-soft: #FFF7D6;
+      --accent-soft-border: #F5D76E;
+      --danger: #DA291C;
+      --danger-soft: #FDECEC;
+      --success: #15803D;
+      --success-soft: #DCFCE7;
+      --temp-bg: #FFFBEB;
+      --temp-border: #F59E0B;
+      --temp-badge-bg: #F59E0B;
+      --temp-badge-text: #1F2937;
+      --shadow-sm: 0 1px 3px rgba(30, 30, 30, 0.06);
+      --shadow-md: 0 8px 24px rgba(30, 30, 30, 0.14);
+    }
+
+    [data-theme="light"] {
+      --bg-page: #F4F6F8;
+      --bg-surface: #FFFFFF;
+      --bg-surface-alt: #EBEEF2;
+      --border: #DCE1E7;
+      --border-strong: #C5CDD6;
+      --text-main: #111827;
+      --text-muted: #5B6472;
+      --accent: #2563EB;
+      --accent-hover: #1D4ED8;
+      --accent-text: #FFFFFF;
+      --accent-soft: #EFF6FF;
+      --accent-soft-border: #BFDBFE;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --success: #15803D;
+      --success-soft: #DCFCE7;
+      --temp-bg: #FFFBEB;
+      --temp-border: #F59E0B;
+      --temp-badge-bg: #F59E0B;
+      --temp-badge-text: #1F2937;
+      --shadow-sm: 0 1px 3px rgba(17, 24, 39, 0.06);
+      --shadow-md: 0 8px 24px rgba(17, 24, 39, 0.14);
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0F172A;
+      --bg-surface: #1E293B;
+      --bg-surface-alt: #273449;
+      --border: #334155;
+      --border-strong: #475569;
+      --text-main: #F1F5F9;
+      --text-muted: #94A3B8;
+      --accent: #FFBC0D;
+      --accent-hover: #E5A900;
+      --accent-text: #0F172A;
+      --accent-soft: rgba(255, 188, 13, 0.14);
+      --accent-soft-border: rgba(255, 188, 13, 0.35);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.15);
+      --success: #4ADE80;
+      --success-soft: rgba(74, 222, 128, 0.15);
+      --temp-bg: rgba(245, 158, 11, 0.1);
+      --temp-border: #F59E0B;
+      --temp-badge-bg: #F59E0B;
+      --temp-badge-text: #0F172A;
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#DA291C">
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
+  }
+</script>
+
+    /* =====================================================================
+       RESET Y BASE
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    .hidden { display: none !important; }
+
+    /* =====================================================================
+       BARRA ADMIN (discreta, arriba)
+       ===================================================================== */
+    .admin-bar {
+      background-color: var(--accent-soft);
+      border-bottom: 1px solid var(--accent-soft-border);
+      padding: 8px 16px;
+    }
+    .admin-bar-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .admin-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+    }
+    .admin-badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .admin-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* =====================================================================
+       HEADER COMPACTO
+       ===================================================================== */
+    .site-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+    .header-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 12px 16px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background-color: #DA291C;
+      color: #FFBC0D;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: var(--shadow-sm);
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .theme-group {
+      display: inline-flex;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .theme-btn {
+      width: 30px;
+      height: 28px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .theme-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+
+    /* Buscador global */
+    .search-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 14px;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      padding: 10px 36px 10px 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface-alt);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+      background-color: var(--bg-surface);
+    }
+    .search-clear {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 14px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Navegación por pestañas */
+    .tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tab-btn.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       BOTONES GENERALES
+       ===================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .btn-accent {
+      background-color: var(--accent);
+      color: var(--accent-text);
+    }
+    .btn-accent:hover { background-color: var(--accent-hover); }
+    .btn-surface {
+      background-color: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+    .btn-alt {
+      background-color: var(--bg-surface-alt);
+      border-color: var(--border);
+      color: var(--text-main);
+    }
+    .btn-danger {
+      background-color: var(--danger-soft);
+      color: var(--danger);
+    }
+    .btn-success {
+      background-color: var(--success);
+      color: #FFFFFF;
+    }
+    .btn-sm {
+      padding: 5px 10px;
+      font-size: 11.5px;
+      border-radius: 8px;
+    }
+
+    /* =====================================================================
+       MAIN Y LAYOUT
+       ===================================================================== */
+    .main {
+      max-width: 1040px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 20px 16px 36px;
+      flex: 1;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+    .count-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* Chips de filtro */
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .chip.active {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* Grilla de tarjetas */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 700px) {
+      .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .brand-title { font-size: 18px; }
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card-temporal {
+      background-color: var(--temp-bg);
+      border: 2px solid var(--temp-border);
+    }
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+    .pan-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .temp-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .badge-temporal {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background-color: var(--temp-badge-bg);
+      color: var(--temp-badge-text);
+    }
+    .info-btn {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background-color: var(--temp-badge-bg);
+      color: var(--temp-badge-text);
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .protein-box {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .pills-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .ing-pill {
+      font-size: 12px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+    }
+    .card-note {
+      margin: 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-left: 3px solid var(--danger);
+      padding-left: 8px;
+    }
+    .card-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 6px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* =====================================================================
+       PARRILLA Y FRITOS
+       ===================================================================== */
+    .hygiene-box {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      font-size: 13px;
+    }
+    .hygiene-box h2 {
+      margin: 0 0 6px;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .hygiene-box p { margin: 4px 0; }
+    .station-col { display: flex; flex-direction: column; gap: 12px; }
+    .station-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .station-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot-red { width: 10px; height: 10px; border-radius: 50%; background: #DA291C; display: inline-block; }
+    .dot-gold { width: 10px; height: 10px; border-radius: 50%; background: #FFBC0D; display: inline-block; }
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .metric-box {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 6px;
+      text-align: center;
+    }
+    .metric-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .metric-val {
+      font-size: 15px;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+    .metric-val.highlight { color: var(--danger); }
+    .metric-detail {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       VENCIMIENTOS
+       ===================================================================== */
+    .exp-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 700px) {
+      .exp-toolbar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .exp-toolbar .chips-row { margin-bottom: 0; }
+      .exp-local-input { width: 240px; }
+    }
+    .exp-local-input {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      font-size: 13px;
+      outline: none;
+    }
+    .exp-block {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .exp-block-head {
+      padding: 12px 16px;
+      background-color: var(--bg-surface-alt);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .exp-block-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .exp-group-head {
+      padding: 6px 16px;
+      background-color: var(--accent-soft);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .exp-row {
+      padding: 11px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .exp-row:last-child { border-bottom: none; }
+    @media (min-width: 600px) {
+      .exp-row {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+    .exp-name { font-size: 14px; font-weight: 700; }
+    .exp-right {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .exp-detail {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+    }
+
+    /* =====================================================================
+       PASE DE TURNO
+       ===================================================================== */
+    .progress-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .progress-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background-color: var(--bg-surface-alt);
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #DA291C, #FFBC0D);
+      transition: width 0.25s ease;
+    }
+    .step-card {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .step-title {
+      margin: 0 0 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .check-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 4px;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .check-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: #DA291C;
+      cursor: pointer;
+    }
+    .check-done {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* =====================================================================
+       EMPTY STATE, FOOTER, TOAST Y MODALES
+       ===================================================================== */
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+      grid-column: 1 / -1;
+    }
+    .site-footer {
+      border-top: 1px solid var(--border);
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1E1E1E;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: var(--shadow-md);
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: 92vw;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.58);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .modal-title { margin: 0; font-size: 17px; font-weight: 800; }
+    .modal-close {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      font-size: 16px;
+      color: var(--text-muted);
+      background-color: var(--bg-surface-alt);
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface-alt);
+      font-size: 14px;
+      outline: none;
+    }
+    .form-control:focus {
+      border-color: var(--accent);
+      background-color: var(--bg-surface);
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .form-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .modal-footer {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .pin-error {
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: center;
+      margin: 6px 0 0;
+    }
+    .info-callout {
+      background-color: var(--temp-bg);
+      border: 1px solid var(--temp-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barra discreta de Admin Activo -->
+  <div id="adminBar" class="admin-bar hidden">
+    <div class="admin-bar-inner">
+      <div class="admin-status">
+        <span class="status-dot"></span>
+        <span id="adminRoleLabel">Admin</span>
+        <span id="adminRoleHint" class="admin-badge">Edición activa</span>
+      </div>
+      <div class="admin-actions">
+        <button id="btnBarAddRecipe" class="btn btn-accent">+ Receta</button>
+        <button id="btnBarAddCook" class="btn btn-surface">+ Cocción</button>
+        <button id="btnBarAddExp" class="btn btn-surface">+ Vencimiento</button>
+        <button id="btnManagePins" class="btn btn-surface super-only hidden">Gestionar PINs</button>
+        <button id="btnSaveMaster" class="btn btn-success super-only hidden">Guardar como base</button>
+        <button id="btnRestoreMaster" class="btn btn-danger super-only hidden">Restaurar base</button>
+        <button id="btnExitAdmin" class="btn btn-surface">Salir de Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header compacto -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">M</div>
+          <div class="brand-text">
+            <h1 class="brand-title">Guía Interactiva de Cocina</h1>
+            <p class="brand-sub">McDonald's · Recetas, tiempos y vencimientos</p>
+          </div>
+        </div>
+        <div class="header-controls">
+          <div class="theme-group" role="group" aria-label="Cambiar tema">
+            <button type="button" class="theme-btn" data-theme-set="mcdonalds" title="Tema McDonald's">M</button>
+            <button type="button" class="theme-btn" data-theme-set="light" title="Tema Claro">☀</button>
+            <button type="button" class="theme-btn" data-theme-set="dark" title="Tema Oscuro">☾</button>
+          </div>
+          <button type="button" id="btnOpenAdmin" class="btn btn-alt">Admin</button>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon" aria-hidden="true">🔍</span>
+        <input id="globalSearch" type="text" class="search-input" placeholder="Buscar receta, pan, tiempo o vencimiento..." />
+        <button type="button" id="btnClearSearch" class="search-clear hidden" aria-label="Limpiar búsqueda">✕</button>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Secciones">
+        <button type="button" class="tab-btn active" data-tab="recetas">Recetas</button>
+        <button type="button" class="tab-btn" data-tab="parrilla">Parrilla y Fritos</button>
+        <button type="button" class="tab-btn" data-tab="vencimientos">Vencimientos</button>
+        <button type="button" class="tab-btn" data-tab="turno">Pase de Turno</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main class="main">
+    <!-- TAB 1: RECETAS -->
+    <section id="panel-recetas">
+      <div class="section-head">
+        <h2 class="section-title">Filtrar por tipo de pan</h2>
+        <span id="recipesCount" class="count-label">0 productos</span>
+      </div>
+      <div id="panChips" class="chips-row"></div>
+      <div id="recipesGrid" class="grid-2"></div>
+    </section>
+
+    <!-- TAB 2: PARRILLA Y FRITOS -->
+    <section id="panel-parrilla" class="hidden">
+      <div class="hygiene-box">
+        <h2>Seguridad e higiene de estación</h2>
+        <p><strong>Guantes azules:</strong> solo para manipular crudos (carnes, pollo grille, bacon, huevo). <strong>Pinza azul:</strong> únicamente para fritos crudos.</p>
+        <p><strong>Limpieza de parrilla:</strong> raspar placas en cada activación; agua caliente y trapo cada 4 activaciones; teflones superiores con <strong>squishy rojo</strong>.</p>
+      </div>
+      <div class="grid-2">
+        <div class="station-col">
+          <div class="station-head">
+            <h3 class="station-title"><span class="dot-red"></span> Parrilla</h3>
+            <button type="button" class="btn btn-accent btn-sm admin-only hidden" data-add-cook="parrilla">+ Agregar</button>
+          </div>
+          <div id="grillList" class="station-col"></div>
+        </div>
+        <div class="station-col">
+          <div class="station-head">
+            <h3 class="station-title"><span class="dot-gold"></span> Fritos</h3>
+            <button type="button" class="btn btn-accent btn-sm admin-only hidden" data-add-cook="fritos">+ Agregar</button>
+          </div>
+          <div id="friedList" class="station-col"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: VENCIMIENTOS -->
+    <section id="panel-vencimientos" class="hidden">
+      <div class="exp-toolbar">
+        <div id="expChips" class="chips-row"></div>
+        <input id="expLocalSearch" type="text" class="exp-local-input" placeholder="Filtrar insumo..." />
+      </div>
+      <div id="expContainer"></div>
+    </section>
+
+    <!-- TAB 4: PASE DE TURNO -->
+    <section id="panel-turno" class="hidden">
+      <div class="progress-card">
+        <div class="progress-head">
+          <div>
+            <h2 style="margin:0;font-size:17px;font-weight:800;">Pase de Turno (4 pasos)</h2>
+            <p style="margin:2px 0 0;font-size:13px;color:var(--text-muted);">Checklist interactivo guardado automáticamente.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span id="progressLabel" style="font-size:14px;font-weight:800;">0%</span>
+            <button type="button" id="btnResetChecklist" class="btn btn-alt btn-sm">Reiniciar</button>
+          </div>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progressFill" class="progress-bar-fill"></div>
+        </div>
+        <div id="checklistGrid" class="grid-2"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    Guía Interactiva de Cocina — McDonald's · Guardado automático local.
+  </footer>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden" role="status">
+    <span style="width:8px;height:8px;border-radius:50%;background:#FFBC0D;display:inline-block;"></span>
+    <span id="toastText">Listo</span>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div id="pinModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:360px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Acceso Admin</h3>
+        <button type="button" class="modal-close" data-close="pinModal">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Ingresá tu PIN para habilitar la edición.</p>
+      <form id="pinForm">
+        <input id="pinInput" type="password" inputmode="numeric" class="form-control" placeholder="PIN" style="text-align:center;font-size:18px;letter-spacing:0.2em;" required />
+        <p id="pinError" class="pin-error hidden">PIN incorrecto.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-alt" data-close="pinModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Ingresar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Receta -->
+  <div id="recipeModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="recipeModalTitle" class="modal-title">Nueva receta</h3>
+        <button type="button" class="modal-close" data-close="recipeModal">✕</button>
+      </div>
+      <form id="recipeForm">
+        <input type="hidden" id="recipeId" />
+        <div class="form-group">
+          <label class="form-label">Nombre *</label>
+          <input id="recipeName" type="text" class="form-control" required placeholder="Ej: Tasty Doble" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tipo de pan *</label>
+          <select id="recipePan" class="form-control" required>
+            <option value="1. Regular">1. Regular</option>
+            <option value="2. 1/4 (Sésamo)">2. 1/4 (Sésamo)</option>
+            <option value="3. Big Mac">3. Big Mac</option>
+            <option value="4. XL">4. XL</option>
+            <option value="5. Papa">5. Papa</option>
+            <option value="6. Kayser">6. Kayser</option>
+            <option value="Ensaladas">Ensaladas</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Ingredientes / salsas (separados por coma) *</label>
+          <textarea id="recipeIngs" rows="2" class="form-control" required placeholder="Ej: Kétchup, Mostaza, Cebolla fresca"></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Carne / Pollo / Queso</label>
+          <input id="recipeProtein" type="text" class="form-control" placeholder="Ej: 2 quesos · 2 carnes de 1/4" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Nota clave (opcional)</label>
+          <input id="recipeNote" type="text" class="form-control" placeholder="Ej: Quesos intercalados" />
+        </div>
+        <div class="form-group">
+          <label class="form-check">
+            <input id="recipeTemporal" type="checkbox" style="width:16px;height:16px;accent-color:#F59E0B;" />
+            <span>Producto temporal / edición limitada</span>
+          </label>
+        </div>
+        <div id="recipeTempNoteWrap" class="form-group hidden">
+          <label class="form-label">Nota temporal (se muestra al tocar "i")</label>
+          <textarea id="recipeTempNote" rows="2" class="form-control" placeholder="Esta hamburguesa es temporal/limitada y puede ser retirada del menú."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-alt" data-close="recipeModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Info Temporal -->
+  <div id="tempInfoModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span class="info-btn" style="width:24px;height:24px;font-size:13px;">i</span>
+          <h3 id="tempInfoTitle" class="modal-title">Edición Temporal</h3>
+        </div>
+        <button type="button" class="modal-close" data-close="tempInfoModal">✕</button>
+      </div>
+      <div id="tempInfoBody" class="info-callout"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-accent" data-close="tempInfoModal">Entendido</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Parrilla / Fritos -->
+  <div id="cookModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="cookModalTitle" class="modal-title">Nueva cocción</h3>
+        <button type="button" class="modal-close" data-close="cookModal">✕</button>
+      </div>
+      <form id="cookForm">
+        <input type="hidden" id="cookId" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Estación *</label>
+            <select id="cookStation" class="form-control" required>
+              <option value="parrilla">Parrilla</option>
+              <option value="fritos">Fritos</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tiempo *</label>
+            <input id="cookTime" type="text" class="form-control" required placeholder="Ej: 45 s" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Producto *</label>
+          <input id="cookTitle" type="text" class="form-control" required placeholder="Ej: Carne de 10" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Temp. / Placa</label>
+            <input id="cookTemp" type="text" class="form-control" placeholder="Ej: 71,1 °C" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Tanda</label>
+            <input id="cookBatch" type="text" class="form-control" placeholder="Ej: 6 / placa" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">UHC / Retiro / Detalle</label>
+          <textarea id="cookDetail" rows="2" class="form-control" placeholder="Ej: UHC 15 min · Salar y retirar de der. a izq."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-alt" data-close="cookModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Vencimiento -->
+  <div id="expModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="expModalTitle" class="modal-title">Nuevo vencimiento</h3>
+        <button type="button" class="modal-close" data-close="expModal">✕</button>
+      </div>
+      <form id="expForm">
+        <input type="hidden" id="expId" />
+        <div class="form-group">
+          <label class="form-label">Insumo *</label>
+          <input id="expName" type="text" class="form-control" required placeholder="Ej: Tomate" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Bloque *</label>
+          <select id="expCat" class="form-control" required>
+            <option value="En Mesa y Cámara">En Mesa y Cámara</option>
+            <option value="Panes">Panes</option>
+            <option value="En UHC">En UHC</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Duración / Detalle *</label>
+          <input id="expDetail" type="text" class="form-control" required placeholder="Ej: 2 horas en mesa · 1 día refrigerado" />
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-alt" data-close="expModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Gestión de PINs (Solo Súper Admin) -->
+  <div id="pinsModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:480px;">
+      <div class="modal-head">
+        <h3 class="modal-title">Gestionar Claves / PINs</h3>
+        <button type="button" class="modal-close" data-close="pinsModal">✕</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">
+        Agregá o eliminá PINs de 4 dígitos (por ejemplo, los últimos 4 números del DNI). No se puede borrar el último Súper Admin.
+      </p>
+
+      <div id="pinsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:220px;overflow-y:auto;"></div>
+
+      <form id="pinAddForm" style="border-top:1px solid var(--border);padding-top:14px;">
+        <div class="form-group">
+          <label class="form-label">Nombre / Etiqueta *</label>
+          <input id="newPinLabel" type="text" class="form-control" required placeholder="Ej: Juan - DNI" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">PIN (4 dígitos) *</label>
+            <input id="newPinCode" type="text" inputmode="numeric" maxlength="4" class="form-control" required placeholder="Ej: 4521" style="letter-spacing:0.15em;text-align:center;font-weight:700;" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Rol *</label>
+            <select id="newPinRole" class="form-control" required>
+              <option value="admin">Admin (solo editar)</option>
+              <option value="super_admin">Súper Admin (control total)</option>
+            </select>
+          </div>
+        </div>
+        <p id="pinAddError" class="pin-error hidden" style="text-align:left;margin-bottom:8px;"></p>
+        <div class="modal-footer" style="margin-top:8px;">
+          <button type="button" class="btn btn-alt" data-close="pinsModal">Cerrar</button>
+          <button type="submit" class="btn btn-accent">+ Agregar PIN</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ===================================================================
+      // HELPERS SEGUROS DE LOCALSTORAGE (nunca rompen en iframes/sandboxes)
+      // ===================================================================
+      function safeGet(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+      function safeSet(key, val) {
+        try {
+          window.localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {
+          // Silencioso si el entorno bloquea storage
+        }
+      }
+      function safeGetStr(key, fallback) {
+        try {
+          var raw = window.localStorage.getItem(key);
+          return raw || fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+      function safeSetStr(key, val) {
+        try {
+          window.localStorage.setItem(key, val);
+        } catch (err) {}
+      }
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // ===================================================================
+      // CONSTANTES Y DATOS INICIALES DEL PDF
+      // ===================================================================
+      var STORAGE = {
+        recipes: 'mc_clean_v1_recipes',
+        cooks: 'mc_clean_v1_cooks',
+        exps: 'mc_clean_v1_exps',
+        checklist: 'mc_clean_v1_checklist',
+        theme: 'mc_clean_v1_theme',
+        master: 'mc_clean_v1_master',
+        pins: 'mc_clean_v1_pins'
+      };
+      var DEFAULT_PINS = [
+        { id: 'pin_super_default', label: 'Súper Admin Principal', pin: '8426', role: 'super_admin' },
+        { id: 'pin_admin_default', label: 'Admin General', pin: '2027', role: 'admin' }
+      ];
+      var DEFAULT_TEMP_MSG = 'Esta hamburguesa es una edición temporal/limitada y puede ser retirada del menú en cualquier momento.';
+
+      var PAN_CHIPS = [
+        'Todos',
+        'Temporales',
+        '1. Regular',
+        '2. 1/4 (Sésamo)',
+        '3. Big Mac',
+        '4. XL',
+        '5. Papa',
+        '6. Kayser',
+        'Ensaladas'
+      ];
+
+      var EXP_CATS = ['Todas', 'En Mesa y Cámara', 'Panes', 'En UHC'];
+
+      var DEFAULT_RECIPES = [
+        { id: 'r1', name: 'Hamburguesa con queso', pan: '1. Regular', ingredients: 'Solo pan regular', protein: '1 queso · 1 carne de 10', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r2', name: 'Condimentada con queso', pan: '1. Regular', ingredients: 'Kétchup, Mostaza', protein: '1 queso · 1 carne de 10 con cebolla', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r3', name: 'Sin condimento', pan: '1. Regular', ingredients: 'Solo pan y carne', protein: '1 carne', notes: 'Sin salsas ni queso', esTemporal: false, temporalNote: '' },
+        { id: 'r4', name: 'Fiesta Jr', pan: '1. Regular', ingredients: 'Lechuga, Tomate', protein: '1 carne de 10', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r5', name: 'Doble carne doble queso', pan: '1. Regular', ingredients: 'Kétchup, Mostaza', protein: '2 quesos · 2 carnes de 10 con cebolla', notes: 'Quesos y carnes intercalados', esTemporal: false, temporalNote: '' },
+        { id: 'r6', name: 'Triple con queso', pan: '1. Regular', ingredients: 'Kétchup, Mostaza', protein: '2 quesos · 3 carnes de 10 con cebolla', notes: 'Quesos y carnes intercalados', esTemporal: false, temporalNote: '' },
+        { id: 'r7', name: 'Hamburguesa de la liga', pan: '1. Regular', ingredients: 'Sin salsas indicadas', protein: '5 quesos · 2 carnes de 1/4 intercaladas', notes: 'Quesos: 2 en forma de estrella y 1 individual', esTemporal: false, temporalNote: '' },
+        { id: 'r8', name: 'McQueso', pan: '1. Regular', ingredients: 'Mostaza', protein: '2 quesos en forma de estrella', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r9', name: '1/4 de libra', pan: '2. 1/4 (Sésamo)', ingredients: 'Kétchup, Mostaza, Cebolla fresca (1/4)', protein: '2 quesos · 1 carne de 1/4', notes: 'Pan con semillas de sésamo', esTemporal: false, temporalNote: '' },
+        { id: 'r10', name: 'Doble 1/4 de libra', pan: '2. 1/4 (Sésamo)', ingredients: 'Kétchup, Mostaza, Cebolla fresca (1/4)', protein: '2 quesos · 2 carnes de 1/4', notes: 'Queso intercalado entre las carnes', esTemporal: false, temporalNote: '' },
+        { id: 'r11', name: 'McPollo', pan: '2. 1/4 (Sésamo)', ingredients: 'Mayonesa, Lechuga', protein: '1 medallón McPollo (UHC fritos)', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r12', name: 'McNífica', pan: '2. 1/4 (Sésamo)', ingredients: 'Kétchup, Mostaza, Mayonesa, Cebolla fresca (1/4), Lechuga, Tomate', protein: '1 queso · 1 carne de 1/4', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r13', name: 'Big Mac', pan: '3. Big Mac', ingredients: '1 dispensada salsa Big Mac arriba y abajo, Cebolla deshidratada (10), Lechuga', protein: '1 queso abajo · 2 carnes de 10', notes: 'Pan exclusivo de Big Mac', esTemporal: false, temporalNote: '' },
+        { id: 'r14', name: 'Tasty doble', pan: '4. XL', ingredients: 'Salsa Tasty (corona y base), Cebolla fresca (1/4), Lechuga, Tomate', protein: '3 quesos (estrella base + 1 corona)', notes: 'Tomate debe ocupar 80%, sino van 2', esTemporal: false, temporalNote: '' },
+        { id: 'r15', name: 'Tasty triple', pan: '4. XL', ingredients: 'Salsa Tasty (corona y base), Cebolla fresca (1/4), Lechuga, Tomate', protein: '4 quesos (estrella base + 1 corona + 1 individual abajo)', notes: 'Tomate debe ocupar 80%, sino van 2', esTemporal: false, temporalNote: '' },
+        { id: 'r16', name: 'Doble/Triple Turbo', pan: '4. XL', ingredients: 'Igual que Tasty, Bacon triturado (con cebolla), Bacon en tiras (arriba del tomate)', protein: 'Igual que Tasty Doble o Triple', notes: 'Lleva los dos tipos de bacon', esTemporal: false, temporalNote: '' },
+        { id: 'r17', name: 'McBacon doble/triple', pan: '4. XL', ingredients: 'Kétchup, Mostaza, Cebolla fresca (1/4), Bacon', protein: 'Doble: 2 quesos y 2 carnes 1/4 · Triple: 3 y 3', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r18', name: 'Bacon Cheddar Melt simple/doble', pan: '4. XL', ingredients: 'Cheddar fundido (corona y base), Bacon, Cebolla grillada (en base)', protein: 'Simple: 1 queso y 1 carne 1/4 · Doble: 2 y 2', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r19', name: 'Feat simple/doble', pan: '4. XL', ingredients: 'Kétchup y mostaza (base), Salsa Tasty (corona), Cebolla (en base)', protein: 'Simple: 2 quesos y 1 carne 1/4 · Doble: 3 quesos y 2 carnes', notes: '', esTemporal: false, temporalNote: '' },
+        { id: 'r20', name: 'Crispy Deluxe', pan: '5. Papa', ingredients: 'Mayonesa, Lechuga, Tomate', protein: '1 pollo Crispy', notes: 'Pan en cesta verde (5.º en rack)', esTemporal: false, temporalNote: '' },
+        { id: 'r21', name: 'Crispy Cheddar Bacon', pan: '5. Papa', ingredients: 'Pollo Crispy', protein: 'Pan de papa', notes: 'Pan en cesta verde (5.º en rack)', esTemporal: false, temporalNote: '' },
+        { id: 'r22', name: 'Crispy Classic', pan: '5. Papa', ingredients: 'Pollo Crispy', protein: 'Pan de papa', notes: 'Pan en cesta verde (5.º en rack)', esTemporal: false, temporalNote: '' },
+        { id: 'r23', name: 'Tostado de lomo y queso', pan: '6. Kayser', ingredients: '—', protein: '1 queso partido en dos · 1 lomito', notes: 'Último pan del rack', esTemporal: false, temporalNote: '' },
+        { id: 'r24', name: 'Sándwich de huevo y palta', pan: '6. Kayser', ingredients: 'Palta', protein: '1 queso blanco · 1 huevo', notes: 'Solo a la mañana', esTemporal: false, temporalNote: '' },
+        { id: 'r25', name: 'Sándwich de bacon y queso', pan: '6. Kayser', ingredients: '1 tira de bacon partida en dos', protein: '1 queso · 1 huevo', notes: 'Solo a la mañana', esTemporal: false, temporalNote: '' },
+        { id: 'r26', name: 'Sándwich de lomo y queso', pan: '6. Kayser', ingredients: '—', protein: '1 queso · 1 lomo (UHC) · 1 huevo', notes: 'Solo a la mañana', esTemporal: false, temporalNote: '' },
+        { id: 'r27', name: 'Ensalada Caesar', pan: 'Ensaladas', ingredients: 'Mix de ensalada, Queso parmesano, Bacon triturado', protein: 'Pollo crispy, huevo o carne', notes: 'Embalaje en la parte baja del módulo', esTemporal: false, temporalNote: '' }
+      ];
+
+      var DEFAULT_COOKS = [
+        { id: 'c1', station: 'parrilla', title: 'Carne de 10', time: '45 s', temp: '71,1°C', batch: '6 / placa', detail: 'UHC: 15 min · Salar y retirar de der. → izq. y abajo → arriba. Si lleva cebolla, tirar una tirada tras salar.' },
+        { id: 'c2', station: 'parrilla', title: 'Carne de 1¼', time: '120 s', temp: '71,1°C', batch: '4 / placa', detail: 'UHC: 15 min · Mismo sentido de activado y retiro. Usar squishy grande.' },
+        { id: 'c3', station: 'parrilla', title: 'Bacon tiras / triturar', time: '~102 s', temp: 'Cualquier placa', batch: '7 fetas', detail: '6 h en mesa · Crudo 5 días. Para triturar: cortar en 3 a lo ancho antes de activar. Escurrir en rejilla.' },
+        { id: 'c4', station: 'fritos', title: 'Nuggets', time: '3 min 15 s', temp: '73,9°C', batch: '48 u / paq', detail: '24 por cambro · UHC: 20 min.' },
+        { id: 'c5', station: 'fritos', title: 'McPollo', time: '4 min', temp: '73,9°C', batch: 'Máx. 6', detail: '3 por cambro · UHC: 30 min.' },
+        { id: 'c6', station: 'fritos', title: 'Crispy', time: '6 min', temp: '73,9°C', batch: 'Máx. 6', detail: '3 por cambro · UHC: 30 min.' }
+      ];
+
+      var DEFAULT_EXPS = [
+        { id: 'e1', cat: 'En Mesa y Cámara', name: 'Pepino', detail: '24 horas en mesa · 4 días en bolsa refrigerada' },
+        { id: 'e2', cat: 'En Mesa y Cámara', name: 'Cheddar en feta', detail: '2 horas en mesa · 24 h refri (4 h en tupper)' },
+        { id: 'e3', cat: 'En Mesa y Cámara', name: 'Queso Blanco', detail: '2 horas en mesa · 2 días refri (4 h en tupper)' },
+        { id: 'e4', cat: 'En Mesa y Cámara', name: 'Parmesano', detail: '2 horas en mesa · 7 días refrigerado' },
+        { id: 'e5', cat: 'En Mesa y Cámara', name: 'Tomate', detail: '2 horas en mesa' },
+        { id: 'e6', cat: 'En Mesa y Cámara', name: 'Lechuga', detail: '2 horas en mesa' },
+        { id: 'e7', cat: 'En Mesa y Cámara', name: 'Cebolla fresca (1/4)', detail: '2 horas en mesa · 1 día refrigerado' },
+        { id: 'e8', cat: 'En Mesa y Cámara', name: 'Cebolla deshidratada (10)', detail: '4 horas en cebolleros' },
+        { id: 'e9', cat: 'En Mesa y Cámara', name: 'Bacon', detail: '6 horas en mesa · 5 días crudo' },
+        { id: 'e10', cat: 'En Mesa y Cámara', name: 'Guacamole', detail: '2 horas en mesa · 3 días refri abierto' },
+        { id: 'e11', cat: 'En Mesa y Cámara', name: 'Mix de lechuga', detail: '2 horas en mesa · 24 h refrigerado' },
+        { id: 'e12', cat: 'En Mesa y Cámara', name: 'Jamón', detail: '2 días en tupper' },
+        { id: 'e13', cat: 'En Mesa y Cámara', name: 'Lomito', detail: '3 días en tupper · 20 min en UHC' },
+        { id: 'e14', cat: 'En Mesa y Cámara', name: 'Salsa BigMac', detail: '1 día en mesa' },
+        { id: 'e15', cat: 'En Mesa y Cámara', name: 'Salsa Tasty', detail: '4 horas en mesa · 3 días refrigerado' },
+        { id: 'e16', cat: 'En Mesa y Cámara', name: 'Cheddar fundido', detail: '5 horas en mesa (+2 h atemp. = 7 h)' },
+        { id: 'e17', cat: 'En Mesa y Cámara', name: 'Ketchup', detail: '1 día en mesa · 2 días refrigerado' },
+        { id: 'e18', cat: 'En Mesa y Cámara', name: 'Mostaza', detail: '1 día en mesa · 7 días refrigerado' },
+        { id: 'e19', cat: 'En Mesa y Cámara', name: 'Mayonesa', detail: '2 horas en mesa · 2 días refrigerado' },
+        { id: 'e20', cat: 'En Mesa y Cámara', name: 'Sal y Pimienta', detail: '1 día en salero · 7 días en pava' },
+        { id: 'e21', cat: 'En Mesa y Cámara', name: 'Ensaladas hechas', detail: '14 horas' },
+        { id: 'e22', cat: 'En Mesa y Cámara', name: 'Facturas', detail: '6 horas' },
+        { id: 'e23', cat: 'Panes', name: 'Pan fresco (Regular, 1/4, Big Mac, XL)', detail: '12 horas descongelado · 2 días vencimiento' },
+        { id: 'e24', cat: 'Panes', name: 'Pan Kayser', detail: '12 horas descongelado · 2 días venc. (20 min tostado UHC)' },
+        { id: 'e25', cat: 'Panes', name: 'Pan de Papa', detail: '6 horas descongelado · 2 días vencimiento' },
+        { id: 'e26', cat: 'Panes', name: 'Pan Celíaco', detail: '2 horas descongelado · 3 días vencimiento' },
+        { id: 'e27', cat: 'Panes', name: 'Pan Blanco', detail: '2 horas descongelado · 2 días vencimiento' },
+        { id: 'e28', cat: 'En UHC', name: 'Carne 10 y 1/4', detail: '15 min en UHC · 1 día freezer' },
+        { id: 'e29', cat: 'En UHC', name: 'Huevo', detail: '20 min en UHC' },
+        { id: 'e30', cat: 'En UHC', name: 'Nuggets', detail: '20 min en UHC · 1 día freezer' },
+        { id: 'e31', cat: 'En UHC', name: 'McPollo', detail: '30 min en UHC · 1 día freezer' },
+        { id: 'e32', cat: 'En UHC', name: 'Crispy', detail: '30 min en UHC · 1 día freezer' }
+      ];
+
+      var SHIFT_STEPS = [
+        { title: '1. Limpieza', items: ['Utensilios', 'Barilochitos', 'Parrilla', 'Freidoras', 'Módulos', 'Rack de panes', 'Filtradora (si se usó)', 'Hornos', 'Trapos limpios', 'Piso'] },
+        { title: '2. Stock', items: ['Barilochitos con stock', 'Freezers de carnes y fritos', 'Salsas stockeadas + paquetes extra', 'Rack de panes lleno'] },
+        { title: '3. Niveles', items: ['Facturas', 'Carne', 'Pollo', 'Tostados', 'Ensaladas', 'Cebolla grillada', 'Huevo', 'Productos en mesa'] },
+        { title: '4. Adelantar tareas', items: ['Adelantar vencimientos', 'Filtrado de freidoras (si es posible)', 'Descongelar productos', 'Hacer bacon'] }
+      ];
+
+      // ===================================================================
+      // ESTADO
+      // ===================================================================
+      var state = {
+        theme: safeGetStr(STORAGE.theme, 'mcdonalds'),
+        tab: 'recetas',
+        activePan: 'Todos',
+        activeExpCat: 'Todas',
+        search: '',
+        expSearch: '',
+        adminRole: null, // null | 'admin' | 'super_admin'
+        adminLabel: '',
+        pins: safeGet(STORAGE.pins, clone(DEFAULT_PINS)),
+        recipes: safeGet(STORAGE.recipes, clone(DEFAULT_RECIPES)),
+        cooks: safeGet(STORAGE.cooks, clone(DEFAULT_COOKS)),
+        exps: safeGet(STORAGE.exps, clone(DEFAULT_EXPS)),
+        checklist: safeGet(STORAGE.checklist, {})
+      };
+
+      if (!Array.isArray(state.pins) || !state.pins.length) {
+        state.pins = clone(DEFAULT_PINS);
+      }
+
+      function persist() {
+        safeSet(STORAGE.recipes, state.recipes);
+        safeSet(STORAGE.cooks, state.cooks);
+        safeSet(STORAGE.exps, state.exps);
+        safeSet(STORAGE.checklist, state.checklist);
+        safeSet(STORAGE.pins, state.pins);
+      }
+
+      // ===================================================================
+      // UTILIDADES DE UI
+      // ===================================================================
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        document.getElementById('toastText').textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2200);
+      }
+
+      function openModal(id) {
+        var m = document.getElementById(id);
+        if (m) m.classList.remove('hidden');
+      }
+      function closeModal(id) {
+        var m = document.getElementById(id);
+        if (m) m.classList.add('hidden');
+      }
+
+      function applyTheme(t) {
+        state.theme = t;
+        document.documentElement.setAttribute('data-theme', t);
+        safeSetStr(STORAGE.theme, t);
+        document.querySelectorAll('.theme-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.themeSet === t);
+        });
+      }
+
+      function syncAdminUI() {
+        var isAdmin = state.adminRole !== null;
+        var isSuper = state.adminRole === 'super_admin';
+        document.getElementById('adminBar').classList.toggle('hidden', !isAdmin);
+        document.getElementById('btnOpenAdmin').textContent = isAdmin ? (isSuper ? 'Súper Admin' : 'Admin ✓') : 'Admin';
+        document.getElementById('adminRoleLabel').textContent = state.adminLabel || (isSuper ? 'Súper Admin' : 'Admin');
+        document.getElementById('adminRoleHint').textContent = isSuper ? 'Control total y PINs' : 'Solo edición';
+        document.querySelectorAll('.admin-only').forEach(function (el) {
+          el.classList.toggle('hidden', !isAdmin);
+        });
+        document.querySelectorAll('.super-only').forEach(function (el) {
+          el.classList.toggle('hidden', !isSuper);
+        });
+      }
+
+      // ===================================================================
+      // PARSER DE DURACIÓN PARA ORDENAR VENCIMIENTOS
+      // ===================================================================
+      function parseDuration(str) {
+        var s = String(str || '').toLowerCase();
+        var m = s.match(/(\d+(?:[.,]\d+)?)\s*(min(?:uto)?s?|horas?|h|d[ií]as?)/);
+        if (!m) return { minutes: 9999999, label: 'Sin tiempo definido' };
+        var n = parseFloat(m[1].replace(',', '.'));
+        var u = m[2];
+        if (u.indexOf('min') === 0) return { minutes: n, label: n + ' min' };
+        if (u === 'h' || u.indexOf('hora') === 0) return { minutes: n * 60, label: n + ' h' };
+        return { minutes: n * 1440, label: n === 1 ? '1 día' : n + ' días' };
+      }
+
+      // ===================================================================
+      // RENDER: RECETAS
+      // ===================================================================
+      function renderPanChips() {
+        var container = document.getElementById('panChips');
+        container.innerHTML = PAN_CHIPS.map(function (c) {
+          return '<button type="button" class="chip' + (state.activePan === c ? ' active' : '') + '" data-pan="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('');
+        container.querySelectorAll('[data-pan]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activePan = btn.dataset.pan;
+            renderPanChips();
+            renderRecipes();
+          });
+        });
+      }
+
+      function renderRecipes() {
+        var q = state.search.toLowerCase().trim();
+        var isAdmin = state.adminRole !== null;
+        var list = state.recipes.filter(function (r) {
+          var okPan = state.activePan === 'Todos'
+            ? true
+            : state.activePan === 'Temporales'
+              ? Boolean(r.esTemporal)
+              : r.pan === state.activePan;
+          var hay = (r.name + ' ' + r.pan + ' ' + r.ingredients + ' ' + (r.protein || '') + ' ' + (r.notes || '') + (r.esTemporal ? ' temporal limitada' : '')).toLowerCase();
+          return okPan && (!q || hay.indexOf(q) !== -1);
+        });
+
+        document.getElementById('recipesCount').textContent = list.length + (list.length === 1 ? ' producto' : ' productos');
+        var grid = document.getElementById('recipesGrid');
+        if (!list.length) {
+          grid.innerHTML = '<div class="empty-state">No se encontraron recetas con ese filtro.</div>';
+          return;
+        }
+
+        grid.innerHTML = list.map(function (r) {
+          var pills = (r.ingredients && r.ingredients !== '—')
+            ? r.ingredients.split(',').map(function (s) { return s.trim(); }).filter(Boolean)
+            : [];
+          var isTemp = Boolean(r.esTemporal);
+          return '' +
+            '<article class="card' + (isTemp ? ' card-temporal' : '') + '">' +
+              '<div style="display:flex;flex-direction:column;gap:10px;">' +
+                '<div class="card-top">' +
+                  '<div class="card-title-wrap">' +
+                    (isTemp ? '<div class="temp-row"><span class="badge-temporal">TEMPORAL</span><button type="button" class="info-btn" data-temp-info="' + esc(r.id) + '" aria-label="Info temporal">i</button></div>' : '') +
+                    '<h3 class="card-title">' + esc(r.name) + '</h3>' +
+                  '</div>' +
+                  '<span class="pan-pill">' + esc(r.pan) + '</span>' +
+                '</div>' +
+                (r.protein ? '<div class="protein-box">' + esc(r.protein) + '</div>' : '') +
+                (pills.length ? '<div class="pills-list">' + pills.map(function (p) { return '<span class="ing-pill">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
+                (r.notes ? '<p class="card-note">' + esc(r.notes) + '</p>' : '') +
+              '</div>' +
+              (isAdmin ? '<div class="card-actions">' +
+                '<button type="button" class="btn btn-alt btn-sm" data-edit-recipe="' + esc(r.id) + '">Editar</button>' +
+                '<button type="button" class="btn btn-danger btn-sm" data-del-recipe="' + esc(r.id) + '">Eliminar</button>' +
+              '</div>' : '') +
+            '</article>';
+        }).join('');
+
+        grid.querySelectorAll('[data-temp-info]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var r = state.recipes.find(function (x) { return x.id === btn.dataset.tempInfo; });
+            if (!r) return;
+            document.getElementById('tempInfoTitle').textContent = r.name;
+            document.getElementById('tempInfoBody').textContent = r.temporalNote || DEFAULT_TEMP_MSG;
+            openModal('tempInfoModal');
+          });
+        });
+
+        grid.querySelectorAll('[data-edit-recipe]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openRecipeForm(btn.dataset.editRecipe); });
+        });
+        grid.querySelectorAll('[data-del-recipe]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.recipes = state.recipes.filter(function (x) { return x.id !== btn.dataset.delRecipe; });
+            persist();
+            renderRecipes();
+            toast('Receta eliminada');
+          });
+        });
+      }
+
+      // ===================================================================
+      // RENDER: PARRILLA Y FRITOS
+      // ===================================================================
+      function renderCooks() {
+        var q = state.search.toLowerCase().trim();
+        var isAdmin = state.adminRole !== null;
+
+        function cardHtml(item) {
+          return '' +
+            '<article class="card">' +
+              '<div class="card-top">' +
+                '<h3 class="card-title">' + esc(item.title) + '</h3>' +
+                (isAdmin ? '<div style="display:flex;gap:6px;">' +
+                  '<button type="button" class="btn btn-alt btn-sm" data-edit-cook="' + esc(item.id) + '">Editar</button>' +
+                  '<button type="button" class="btn btn-danger btn-sm" data-del-cook="' + esc(item.id) + '">✕</button>' +
+                '</div>' : '') +
+              '</div>' +
+              '<div class="metrics-grid">' +
+                '<div class="metric-box"><div class="metric-label">Tiempo</div><div class="metric-val highlight">' + esc(item.time) + '</div></div>' +
+                '<div class="metric-box"><div class="metric-label">Temp.</div><div class="metric-val">' + esc(item.temp || '—') + '</div></div>' +
+                '<div class="metric-box"><div class="metric-label">Tanda</div><div class="metric-val">' + esc(item.batch || '—') + '</div></div>' +
+              '</div>' +
+              (item.detail ? '<p class="metric-detail">' + esc(item.detail) + '</p>' : '') +
+            '</article>';
+        }
+
+        var g = state.cooks.filter(function (c) {
+          return c.station === 'parrilla' && (!q || (c.title + ' ' + c.time + ' ' + c.detail).toLowerCase().indexOf(q) !== -1);
+        });
+        var f = state.cooks.filter(function (c) {
+          return c.station === 'fritos' && (!q || (c.title + ' ' + c.time + ' ' + c.detail).toLowerCase().indexOf(q) !== -1);
+        });
+
+        document.getElementById('grillList').innerHTML = g.length ? g.map(cardHtml).join('') : '<div class="empty-state">Sin resultados en Parrilla.</div>';
+        document.getElementById('friedList').innerHTML = f.length ? f.map(cardHtml).join('') : '<div class="empty-state">Sin resultados en Fritos.</div>';
+
+        document.querySelectorAll('[data-edit-cook]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openCookForm(btn.dataset.editCook); });
+        });
+        document.querySelectorAll('[data-del-cook]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.cooks = state.cooks.filter(function (x) { return x.id !== btn.dataset.delCook; });
+            persist();
+            renderCooks();
+            toast('Cocción eliminada');
+          });
+        });
+      }
+
+      // ===================================================================
+      // RENDER: VENCIMIENTOS (ordenamiento y agrupamiento automático)
+      // ===================================================================
+      function renderExpChips() {
+        var el = document.getElementById('expChips');
+        el.innerHTML = EXP_CATS.map(function (c) {
+          return '<button type="button" class="chip' + (state.activeExpCat === c ? ' active' : '') + '" data-expcat="' + esc(c) + '">' + esc(c) + '</button>';
+        }).join('');
+        el.querySelectorAll('[data-expcat]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.activeExpCat = btn.dataset.expcat;
+            renderExpChips();
+            renderExps();
+          });
+        });
+      }
+
+      function renderExps() {
+        var q = (state.expSearch || state.search).toLowerCase().trim();
+        var isAdmin = state.adminRole !== null;
+        var blocks = ['En Mesa y Cámara', 'Panes', 'En UHC'].filter(function (b) {
+          return state.activeExpCat === 'Todas' || state.activeExpCat === b;
+        });
+
+        var html = blocks.map(function (block) {
+          var items = state.exps
+            .filter(function (e) {
+              return e.cat === block && (!q || (e.name + ' ' + e.detail).toLowerCase().indexOf(q) !== -1);
+            })
+            .map(function (e) {
+              return { id: e.id, cat: e.cat, name: e.name, detail: e.detail, dur: parseDuration(e.detail) };
+            })
+            .sort(function (a, b) {
+              if (a.dur.minutes !== b.dur.minutes) return a.dur.minutes - b.dur.minutes;
+              return a.name.localeCompare(b.name, 'es');
+            });
+
+          if (!items.length && !isAdmin) return '';
+
+          var groups = [];
+          items.forEach(function (it) {
+            var last = groups[groups.length - 1];
+            if (last && last.label === it.dur.label) last.items.push(it);
+            else groups.push({ label: it.dur.label, items: [it] });
+          });
+
+          return '' +
+            '<div class="exp-block">' +
+              '<div class="exp-block-head">' +
+                '<h3 class="exp-block-title">' + esc(block) + ' <span style="font-size:12px;color:var(--text-muted);font-weight:600;">(' + items.length + ')</span></h3>' +
+                (isAdmin ? '<button type="button" class="btn btn-accent btn-sm" data-add-exp="' + esc(block) + '">+ Agregar</button>' : '') +
+              '</div>' +
+              (groups.length ? groups.map(function (g) {
+                return '' +
+                  '<div class="exp-group-head"><span>⏱ ' + esc(g.label) + '</span><span>' + g.items.length + '</span></div>' +
+                  g.items.map(function (it) {
+                    return '' +
+                      '<div class="exp-row">' +
+                        '<div class="exp-name">' + esc(it.name) + '</div>' +
+                        '<div class="exp-right">' +
+                          '<span class="exp-detail">' + esc(it.detail) + '</span>' +
+                          (isAdmin ? '<div style="display:flex;gap:6px;">' +
+                            '<button type="button" class="btn btn-alt btn-sm" data-edit-exp="' + esc(it.id) + '">Editar</button>' +
+                            '<button type="button" class="btn btn-danger btn-sm" data-del-exp="' + esc(it.id) + '">✕</button>' +
+                          '</div>' : '') +
+                        '</div>' +
+                      '</div>';
+                  }).join('');
+              }).join('') : '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">Sin ítems en este bloque.</div>') +
+            '</div>';
+        }).join('');
+
+        document.getElementById('expContainer').innerHTML = html || '<div class="empty-state">No se encontraron vencimientos.</div>';
+
+        document.querySelectorAll('[data-add-exp]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openExpForm(null, btn.dataset.addExp); });
+        });
+        document.querySelectorAll('[data-edit-exp]').forEach(function (btn) {
+          btn.addEventListener('click', function () { openExpForm(btn.dataset.editExp); });
+        });
+        document.querySelectorAll('[data-del-exp]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            state.exps = state.exps.filter(function (x) { return x.id !== btn.dataset.delExp; });
+            persist();
+            renderExps();
+            toast('Vencimiento eliminado');
+          });
+        });
+      }
+
+      // ===================================================================
+      // RENDER: PASE DE TURNO
+      // ===================================================================
+      function renderChecklist() {
+        var total = 0;
+        var done = 0;
+        var html = SHIFT_STEPS.map(function (step, sIdx) {
+          return '' +
+            '<div class="step-card">' +
+              '<h3 class="step-title">' + esc(step.title) + '</h3>' +
+              step.items.map(function (item, iIdx) {
+                var key = sIdx + '_' + iIdx;
+                var checked = Boolean(state.checklist[key]);
+                total++;
+                if (checked) done++;
+                return '<label class="check-label">' +
+                  '<input type="checkbox" data-check="' + key + '"' + (checked ? ' checked' : '') + ' />' +
+                  '<span class="' + (checked ? 'check-done' : '') + '">' + esc(item) + '</span>' +
+                '</label>';
+              }).join('') +
+            '</div>';
+        }).join('');
+
+        var pct = total ? Math.round((done / total) * 100) : 0;
+        document.getElementById('progressLabel').textContent = pct + '% (' + done + '/' + total + ')';
+        document.getElementById('progressFill').style.width = pct + '%';
+        var grid = document.getElementById('checklistGrid');
+        grid.innerHTML = html;
+
+        grid.querySelectorAll('[data-check]').forEach(function (cb) {
+          cb.addEventListener('change', function () {
+            state.checklist[cb.dataset.check] = cb.checked;
+            persist();
+            renderChecklist();
+          });
+        });
+      }
+
+      function renderAll() {
+        syncAdminUI();
+        renderPanChips();
+        renderRecipes();
+        renderCooks();
+        renderExpChips();
+        renderExps();
+        renderChecklist();
+      }
+
+      // ===================================================================
+      // GESTIÓN DE PINs (Solo Súper Admin)
+      // ===================================================================
+      function renderPinsList() {
+        var listEl = document.getElementById('pinsList');
+        if (!listEl) return;
+        var superCount = state.pins.filter(function (p) { return p.role === 'super_admin'; }).length;
+
+        listEl.innerHTML = state.pins.map(function (p) {
+          var isSuperPin = p.role === 'super_admin';
+          var isLastSuper = isSuperPin && superCount <= 1;
+          return '' +
+            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-surface-alt);border:1px solid var(--border);">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.label) + '</div>' +
+                '<div style="display:flex;align-items:center;gap:6px;margin-top:2px;">' +
+                  '<span style="font-size:12px;font-weight:800;letter-spacing:0.12em;">' + esc(p.pin) + '</span>' +
+                  '<span class="admin-badge" style="' + (isSuperPin ? 'background:var(--accent-soft);border-color:var(--accent-soft-border);color:var(--text-main);' : '') + '">' + (isSuperPin ? 'Súper Admin' : 'Admin') + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-pin="' + esc(p.id) + '"' + (isLastSuper ? ' title="Último Súper Admin"' : '') + '>Eliminar</button>' +
+            '</div>';
+        }).join('');
+
+        listEl.querySelectorAll('[data-del-pin]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var targetId = btn.dataset.delPin;
+            var target = state.pins.find(function (x) { return x.id === targetId; });
+            if (!target) return;
+            var countSuper = state.pins.filter(function (x) { return x.role === 'super_admin'; }).length;
+            if (target.role === 'super_admin' && countSuper <= 1) {
+              var err = document.getElementById('pinAddError');
+              err.textContent = 'No podés eliminar el último Súper Admin restante.';
+              err.classList.remove('hidden');
+              toast('Debe quedar al menos 1 Súper Admin');
+              return;
+            }
+            state.pins = state.pins.filter(function (x) { return x.id !== targetId; });
+            persist();
+            renderPinsList();
+            toast('PIN eliminado');
+          });
+        });
+      }
+
+      function openPinsModal() {
+        document.getElementById('pinAddForm').reset();
+        document.getElementById('pinAddError').classList.add('hidden');
+        renderPinsList();
+        openModal('pinsModal');
+      }
+
+      function openRecipeForm(id) {
+        if (id) {
+          var r = state.recipes.find(function (x) { return x.id === id; });
+          if (!r) return;
+          document.getElementById('recipeModalTitle').textContent = 'Editar receta';
+          document.getElementById('recipeId').value = r.id;
+          document.getElementById('recipeName').value = r.name;
+          document.getElementById('recipePan').value = r.pan;
+          document.getElementById('recipeIngs').value = r.ingredients;
+          document.getElementById('recipeProtein').value = r.protein || '';
+          document.getElementById('recipeNote').value = r.notes || '';
+          var isTemp = Boolean(r.esTemporal);
+          document.getElementById('recipeTemporal').checked = isTemp;
+          document.getElementById('recipeTempNoteWrap').classList.toggle('hidden', !isTemp);
+          document.getElementById('recipeTempNote').value = r.temporalNote || (isTemp ? DEFAULT_TEMP_MSG : '');
+        } else {
+          document.getElementById('recipeModalTitle').textContent = 'Nueva receta';
+          document.getElementById('recipeForm').reset();
+          document.getElementById('recipeId').value = '';
+          document.getElementById('recipeTemporal').checked = false;
+          document.getElementById('recipeTempNoteWrap').classList.add('hidden');
+          document.getElementById('recipeTempNote').value = '';
+        }
+        openModal('recipeModal');
+      }
+
+      function openCookForm(id, defaultStation) {
+        if (id) {
+          var c = state.cooks.find(function (x) { return x.id === id; });
+          if (!c) return;
+          document.getElementById('cookModalTitle').textContent = 'Editar cocción';
+          document.getElementById('cookId').value = c.id;
+          document.getElementById('cookStation').value = c.station;
+          document.getElementById('cookTitle').value = c.title;
+          document.getElementById('cookTime').value = c.time;
+          document.getElementById('cookTemp').value = c.temp || '';
+          document.getElementById('cookBatch').value = c.batch || '';
+          document.getElementById('cookDetail').value = c.detail || '';
+        } else {
+          document.getElementById('cookModalTitle').textContent = 'Nueva cocción';
+          document.getElementById('cookForm').reset();
+          document.getElementById('cookId').value = '';
+          document.getElementById('cookStation').value = defaultStation || 'parrilla';
+        }
+        openModal('cookModal');
+      }
+
+      function openExpForm(id, defaultCat) {
+        if (id) {
+          var e = state.exps.find(function (x) { return x.id === id; });
+          if (!e) return;
+          document.getElementById('expModalTitle').textContent = 'Editar vencimiento';
+          document.getElementById('expId').value = e.id;
+          document.getElementById('expName').value = e.name;
+          document.getElementById('expCat').value = e.cat;
+          document.getElementById('expDetail').value = e.detail;
+        } else {
+          document.getElementById('expModalTitle').textContent = 'Nuevo vencimiento';
+          document.getElementById('expForm').reset();
+          document.getElementById('expId').value = '';
+          document.getElementById('expCat').value = defaultCat || 'En Mesa y Cámara';
+        }
+        openModal('expModal');
+      }
+
+      // ===================================================================
+      // EVENTOS GLOBALES
+      // ===================================================================
+      document.querySelectorAll('.theme-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () { applyTheme(btn.dataset.themeSet); });
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.tab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach(function (b) {
+            b.classList.toggle('active', b.dataset.tab === state.tab);
+          });
+          ['recetas', 'parrilla', 'vencimientos', 'turno'].forEach(function (t) {
+            document.getElementById('panel-' + t).classList.toggle('hidden', t !== state.tab);
+          });
+        });
+      });
+
+      var searchEl = document.getElementById('globalSearch');
+      var clearEl = document.getElementById('btnClearSearch');
+      searchEl.addEventListener('input', function () {
+        state.search = searchEl.value;
+        clearEl.classList.toggle('hidden', !state.search);
+        renderRecipes();
+        renderCooks();
+        renderExps();
+      });
+      clearEl.addEventListener('click', function () {
+        searchEl.value = '';
+        state.search = '';
+        clearEl.classList.add('hidden');
+        renderRecipes();
+        renderCooks();
+        renderExps();
+      });
+
+      document.getElementById('expLocalSearch').addEventListener('input', function (e) {
+        state.expSearch = e.target.value;
+        renderExps();
+      });
+
+      document.getElementById('btnResetChecklist').addEventListener('click', function () {
+        state.checklist = {};
+        persist();
+        renderChecklist();
+        toast('Checklist reiniciado');
+      });
+
+      document.querySelectorAll('[data-close]').forEach(function (btn) {
+        btn.addEventListener('click', function () { closeModal(btn.dataset.close); });
+      });
+
+      // Admin login / logout
+      document.getElementById('btnOpenAdmin').addEventListener('click', function () {
+        if (state.adminRole) {
+          state.adminRole = null;
+          state.adminLabel = '';
+          renderAll();
+          toast('Saliste de Admin');
+        } else {
+          document.getElementById('pinInput').value = '';
+          document.getElementById('pinError').classList.add('hidden');
+          openModal('pinModal');
+          setTimeout(function () { document.getElementById('pinInput').focus(); }, 60);
+        }
+      });
+      document.getElementById('btnExitAdmin').addEventListener('click', function () {
+        state.adminRole = null;
+        state.adminLabel = '';
+        renderAll();
+        toast('Saliste de Admin');
+      });
+      document.getElementById('pinForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var pinVal = document.getElementById('pinInput').value.trim();
+        var found = state.pins.find(function (p) { return p.pin === pinVal; });
+        if (found) {
+          state.adminRole = found.role;
+          state.adminLabel = found.label;
+          closeModal('pinModal');
+          renderAll();
+          toast((found.role === 'super_admin' ? 'Súper Admin' : 'Admin') + ': ' + found.label);
+        } else {
+          document.getElementById('pinError').classList.remove('hidden');
+        }
+      });
+
+      // Gestión de PINs (solo Súper Admin)
+      document.getElementById('btnManagePins').addEventListener('click', function () {
+        if (state.adminRole !== 'super_admin') return;
+        openPinsModal();
+      });
+      document.getElementById('pinAddForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var err = document.getElementById('pinAddError');
+        err.classList.add('hidden');
+        var label = document.getElementById('newPinLabel').value.trim();
+        var code = document.getElementById('newPinCode').value.trim();
+        var role = document.getElementById('newPinRole').value;
+
+        if (!label) {
+          err.textContent = 'Ingresá un nombre o etiqueta para el PIN.';
+          err.classList.remove('hidden');
+          return;
+        }
+        if (!/^\d{4}$/.test(code)) {
+          err.textContent = 'El PIN debe tener exactamente 4 dígitos numéricos.';
+          err.classList.remove('hidden');
+          return;
+        }
+        var exists = state.pins.some(function (p) { return p.pin === code; });
+        if (exists) {
+          err.textContent = 'Ese PIN ya existe en la lista.';
+          err.classList.remove('hidden');
+          return;
+        }
+
+        state.pins.push({
+          id: 'pin_' + Date.now(),
+          label: label,
+          pin: code,
+          role: role
+        });
+        persist();
+        document.getElementById('pinAddForm').reset();
+        renderPinsList();
+        toast('PIN agregado');
+      });
+
+      // Guardar / Restaurar base (solo Super Admin)
+      document.getElementById('btnSaveMaster').addEventListener('click', function () {
+        if (state.adminRole !== 'super_admin') return;
+        safeSet(STORAGE.master, {
+          recipes: state.recipes,
+          cooks: state.cooks,
+          exps: state.exps
+        });
+        toast('Punto base guardado');
+      });
+      document.getElementById('btnRestoreMaster').addEventListener('click', function () {
+        if (state.adminRole !== 'super_admin') return;
+        var master = safeGet(STORAGE.master, null);
+        if (master && Array.isArray(master.recipes) && Array.isArray(master.cooks) && Array.isArray(master.exps)) {
+          state.recipes = clone(master.recipes);
+          state.cooks = clone(master.cooks);
+          state.exps = clone(master.exps);
+          toast('Restaurado a tu último punto base');
+        } else {
+          state.recipes = clone(DEFAULT_RECIPES);
+          state.cooks = clone(DEFAULT_COOKS);
+          state.exps = clone(DEFAULT_EXPS);
+          toast('Restaurado a datos originales');
+        }
+        persist();
+        renderAll();
+      });
+
+      // Botones de alta en barra admin
+      document.getElementById('btnBarAddRecipe').addEventListener('click', function () { openRecipeForm(null); });
+      document.getElementById('btnBarAddCook').addEventListener('click', function () { openCookForm(null, 'parrilla'); });
+      document.getElementById('btnBarAddExp').addEventListener('click', function () { openExpForm(null, 'En Mesa y Cámara'); });
+      document.querySelectorAll('[data-add-cook]').forEach(function (btn) {
+        btn.addEventListener('click', function () { openCookForm(null, btn.dataset.addCook); });
+      });
+
+      // Toggle nota temporal
+      document.getElementById('recipeTemporal').addEventListener('change', function (e) {
+        var wrap = document.getElementById('recipeTempNoteWrap');
+        wrap.classList.toggle('hidden', !e.target.checked);
+        var note = document.getElementById('recipeTempNote');
+        if (e.target.checked && !note.value.trim()) {
+          note.value = DEFAULT_TEMP_MSG;
+        }
+      });
+
+      // Submit Receta
+      document.getElementById('recipeForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var id = document.getElementById('recipeId').value;
+        var isTemp = document.getElementById('recipeTemporal').checked;
+        var item = {
+          id: id || 'r_' + Date.now(),
+          name: document.getElementById('recipeName').value.trim(),
+          pan: document.getElementById('recipePan').value,
+          ingredients: document.getElementById('recipeIngs').value.trim(),
+          protein: document.getElementById('recipeProtein').value.trim(),
+          notes: document.getElementById('recipeNote').value.trim(),
+          esTemporal: isTemp,
+          temporalNote: isTemp ? (document.getElementById('recipeTempNote').value.trim() || DEFAULT_TEMP_MSG) : ''
+        };
+        if (id) {
+          state.recipes = state.recipes.map(function (x) { return x.id === id ? item : x; });
+          toast('Receta actualizada');
+        } else {
+          state.recipes.unshift(item);
+          toast(isTemp ? 'Receta temporal agregada' : 'Receta agregada');
+        }
+        persist();
+        closeModal('recipeModal');
+        renderRecipes();
+      });
+
+      // Submit Cocción
+      document.getElementById('cookForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var id = document.getElementById('cookId').value;
+        var item = {
+          id: id || 'c_' + Date.now(),
+          station: document.getElementById('cookStation').value,
+          title: document.getElementById('cookTitle').value.trim(),
+          time: document.getElementById('cookTime').value.trim(),
+          temp: document.getElementById('cookTemp').value.trim(),
+          batch: document.getElementById('cookBatch').value.trim(),
+          detail: document.getElementById('cookDetail').value.trim()
+        };
+        if (id) {
+          state.cooks = state.cooks.map(function (x) { return x.id === id ? item : x; });
+          toast('Cocción actualizada');
+        } else {
+          state.cooks.push(item);
+          toast('Cocción agregada');
+        }
+        persist();
+        closeModal('cookModal');
+        renderCooks();
+      });
+
+      // Submit Vencimiento
+      document.getElementById('expForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var id = document.getElementById('expId').value;
+        var item = {
+          id: id || 'e_' + Date.now(),
+          name: document.getElementById('expName').value.trim(),
+          cat: document.getElementById('expCat').value,
+          detail: document.getElementById('expDetail').value.trim()
+        };
+        if (id) {
+          state.exps = state.exps.map(function (x) { return x.id === id ? item : x; });
+          toast('Vencimiento actualizado');
+        } else {
+          state.exps.push(item);
+          toast('Vencimiento agregado');
+        }
+        persist();
+        closeModal('expModal');
+        renderExps();
+      });
+
+      // Inicialización
+      applyTheme(state.theme);
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
