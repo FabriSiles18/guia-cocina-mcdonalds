@@ -84,14 +84,6 @@
       --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.45);
     }
 
-<link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#DA291C">
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js"));
-  }
-</script>
-
     /* =====================================================================
        RESET Y BASE
        ===================================================================== */
@@ -1296,6 +1288,7 @@
         master: 'mc_clean_v1_master',
         pins: 'mc_clean_v1_pins'
       };
+      var FIREBASE_URL = 'https://guia-cocina-mcd-default-rtdb.firebaseio.com/guia.json';
       var DEFAULT_PINS = [
         { id: 'pin_super_default', label: 'Súper Admin Principal', pin: '8426', role: 'super_admin' },
         { id: 'pin_admin_default', label: 'Admin General', pin: '2027', role: 'admin' }
@@ -1420,12 +1413,56 @@
         state.pins = clone(DEFAULT_PINS);
       }
 
+      function syncToCloud() {
+        var payload = {
+          recipes: state.recipes,
+          cooks: state.cooks,
+          exps: state.exps,
+          pins: state.pins,
+          master: safeGet(STORAGE.master, null),
+          updatedAt: new Date().toISOString()
+        };
+        fetch(FIREBASE_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        }).catch(function () {
+          // Si no hay conexión, los cambios siguen guardados localmente
+        });
+      }
+
+      function loadFromCloud() {
+        fetch(FIREBASE_URL, { cache: 'no-store' })
+          .then(function (res) { return res.ok ? res.json() : null; })
+          .then(function (data) {
+            if (!data || typeof data !== 'object') {
+              // Primera vez: sube los datos iniciales para poblar la base
+              syncToCloud();
+              return;
+            }
+            if (Array.isArray(data.recipes)) state.recipes = data.recipes;
+            if (Array.isArray(data.cooks)) state.cooks = data.cooks;
+            if (Array.isArray(data.exps)) state.exps = data.exps;
+            if (Array.isArray(data.pins) && data.pins.length) state.pins = data.pins;
+            if (data.master && typeof data.master === 'object') safeSet(STORAGE.master, data.master);
+            safeSet(STORAGE.recipes, state.recipes);
+            safeSet(STORAGE.cooks, state.cooks);
+            safeSet(STORAGE.exps, state.exps);
+            safeSet(STORAGE.pins, state.pins);
+            renderAll();
+          })
+          .catch(function () {
+            // Sin internet: se mantiene lo último guardado en localStorage
+          });
+      }
+
       function persist() {
         safeSet(STORAGE.recipes, state.recipes);
         safeSet(STORAGE.cooks, state.cooks);
         safeSet(STORAGE.exps, state.exps);
         safeSet(STORAGE.checklist, state.checklist);
         safeSet(STORAGE.pins, state.pins);
+        syncToCloud();
       }
 
       // ===================================================================
@@ -2015,7 +2052,8 @@
           cooks: state.cooks,
           exps: state.exps
         });
-        toast('Punto base guardado');
+        syncToCloud();
+        toast('Punto base guardado en la nube');
       });
       document.getElementById('btnRestoreMaster').addEventListener('click', function () {
         if (state.adminRole !== 'super_admin') return;
@@ -2130,6 +2168,7 @@
       // Inicialización
       applyTheme(state.theme);
       renderAll();
+      loadFromCloud();
     })();
   </script>
 </body>
