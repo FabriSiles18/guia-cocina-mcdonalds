@@ -10,10 +10,6 @@
   <meta name="apple-mobile-web-app-title" content="Cocina McD" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
-    /* =====================================================================
-       VARIABLES DE TEMA (3 Temas: McDonald's, Claro, Oscuro)
-       Sin dependencias externas para carga instantánea y 100% estable.
-       ===================================================================== */
     :root, [data-theme="mcdonalds"] {
       --bg-page: #F9F7F2;
       --bg-surface: #FFFFFF;
@@ -237,6 +233,8 @@
     .card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
     .card-title-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
     .card-title { margin: 0; font-size: 16px; font-weight: 700; line-height: 1.3; }
+    .card-note { margin: 0; font-size: 12.5px; color: var(--text-muted); }
+    .card-actions { display: flex; align-items: center; gap: 6px; }
     .pan-pill {
       font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
       background-color: var(--bg-surface-alt); border: 1px solid var(--border);
@@ -257,7 +255,128 @@
       border-radius: 10px; padding: 8px 11px; font-size: 13px; font-weight: 600;
     }
     .pills-list { display: flex; flex-wrap: wrap; gap: 6px; }
-    .ing-pill { font-size: 12px; padding: 4px 9px; border-radius: 8px; background-color: var(--bg-surface-alt); border: 1px solid var(--border); }
+    .ing-pill { font-size: 12px; font-weight: 600; padding: 4px 9px; border-radius: 8px; background-color: var(--bg-surface-alt); border: 1px solid var(--border); }
+    .ing-ketchup { background: #B91C1C; color: #FFFFFF; border-color: #991B1B; }
+    .ing-mostaza { background: #FACC15; color: #3B2200; border-color: #EAB308; }
+    .ing-mayo { background: #FFFBEB; color: #451A03; border-color: #FDE68A; }
+    .ing-tasty { background: #FDBA74; color: #431407; border-color: #FB923C; }
+    .ing-bigmac { background: #FFEDD5; color: #7C2D12; border-color: #FDBA74; }
+    .ing-mequi { background: #FEF08A; color: #422006; border-color: #FDE047; }
+    .ing-cheddar { background: #F59E0B; color: #FFFFFF; border-color: #D97706; }
+    .ing-lechuga { background: #16A34A; color: #FFFFFF; border-color: #15803D; }
+    .ing-tomate { background: #EF4444; color: #FFFFFF; border-color: #DC2626; }
+    .ing-cebolla { background: #F3E8FF; color: #4C1D95; border-color: #D8B4FE; }
+    .ing-bacon { background: #9F1239; color: #FFFFFF; border-color: #881337; }
+    .ing-pepino { background: #15803D; color: #FFFFFF; border-color: #166534; }
+    .ing-queso { background: #FDE047; color: #3B2200; border-color: #FACC15; }
+    .ing-parmesano { background: #F8FAFC; color: #1E293B; border-color: #CBD5E1; }
+    .ing-palta { background: #65A30D; color: #FFFFFF; border-color: #4D7C0F; }
+    .ing-pollo { background: #D97706; color: #FFFFFF; border-color: #B45309; }
+    .ing-carne { background: #5C341E; color: #FFFFFF; border-color: #451A03; }
+
+    .refs-box {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .refs-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .refs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 10px;
+    }
+    .ref-card {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .ref-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .ref-card img {
+      width: 100%;
+      height: 88px;
+      object-fit: contain;
+      background-color: var(--bg-surface);
+      display: block;
+    }
+    .ref-card-body {
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .ref-card-title { font-size: 11.5px; font-weight: 800; line-height: 1.25; }
+    .ref-card-cat { font-size: 10px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; }
+    .recipe-thumb-wrap {
+      margin-top: 2px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface-alt);
+      cursor: pointer;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .recipe-thumb-wrap img {
+      width: 100%;
+      height: auto;
+      max-height: 220px;
+      object-fit: contain;
+      display: block;
+    }
+    .recipe-thumb-badge {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: rgba(0, 0, 0, 0.72);
+      color: #FFFFFF;
+    }
+    .card-clickable {
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .card-clickable:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+    .photo-preview-box {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border);
+    }
+    .photo-preview-box img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      flex-shrink: 0;
+    }
     .hygiene-box {
       background-color: var(--accent-soft);
       border: 1px solid var(--accent-soft-border);
@@ -274,16 +393,8 @@
       gap: 10px;
       margin-bottom: 6px;
     }
-    .hygiene-box h2 {
-      margin: 0;
-      font-size: 15px;
-      font-weight: 800;
-    }
+    .hygiene-box h2 { margin: 0; font-size: 15px; font-weight: 800; }
     .hygiene-box p { margin: 4px 0; }
-    .hygiene-box strong {
-      font-weight: 800;
-      color: var(--text-main);
-    }
     .station-col { display: flex; flex-direction: column; gap: 12px; }
     .station-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
     .station-title { margin: 0; font-size: 16px; font-weight: 800; display: flex; align-items: center; gap: 8px; }
@@ -412,6 +523,7 @@
         <button id="btnBarAddCook" class="btn btn-surface">+ Cocción</button>
         <button id="btnBarAddExp" class="btn btn-surface">+ Vencimiento</button>
         <button id="btnManagePins" class="btn btn-surface super-only hidden">Gestionar PINs</button>
+        <button id="btnResetOrder" class="btn btn-surface super-only hidden" title="Restablecer orden automático">Orden auto</button>
         <button id="btnSaveMaster" class="btn btn-success super-only hidden">Guardar como base</button>
         <button id="btnRestoreMaster" class="btn btn-danger super-only hidden">Restaurar base</button>
         <button id="btnExitAdmin" class="btn btn-surface">Salir de Admin</button>
@@ -458,8 +570,23 @@
 
   <!-- Contenido principal -->
   <main class="main">
-    <!-- TAB 1: RECETAS -->
     <section id="panel-recetas">
+      <div class="refs-box">
+        <div class="refs-head">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 class="section-title" style="margin:0;">Referencias visuales: Panes y Carnes</h2>
+            <span id="refsCount" class="count-label"></span>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button type="button" id="btnToggleRefs" class="btn btn-alt btn-sm">Mostrar</button>
+            <button type="button" id="btnAddRef" class="btn btn-accent btn-sm admin-only hidden">+ Foto</button>
+          </div>
+        </div>
+        <div id="refsContent" class="hidden">
+          <div id="refsGrid" class="refs-grid"></div>
+        </div>
+      </div>
+
       <div class="section-head">
         <h2 class="section-title">Filtrar por tipo de pan</h2>
         <span id="recipesCount" class="count-label">0 productos</span>
@@ -468,7 +595,6 @@
       <div id="recipesGrid" class="grid-2"></div>
     </section>
 
-    <!-- TAB 2: PARRILLA Y FRITOS -->
     <section id="panel-parrilla" class="hidden">
       <div class="hygiene-box">
         <div class="hygiene-box-head">
@@ -498,7 +624,6 @@
       </div>
     </section>
 
-    <!-- TAB 3: VENCIMIENTOS -->
     <section id="panel-vencimientos" class="hidden">
       <div class="exp-toolbar">
         <div id="expChips" class="chips-row"></div>
@@ -507,7 +632,6 @@
       <div id="expContainer"></div>
     </section>
 
-    <!-- TAB 4: PASE DE TURNO -->
     <section id="panel-turno" class="hidden">
       <div class="progress-card">
         <div class="progress-head">
@@ -532,13 +656,11 @@
     Guía Interactiva de Cocina — McDonald's · Guardado automático local.
   </footer>
 
-  <!-- Toast -->
   <div id="toast" class="toast hidden" role="status">
     <span style="width:8px;height:8px;border-radius:50%;background:#FFBC0D;display:inline-block;"></span>
     <span id="toastText">Listo</span>
   </div>
 
-  <!-- Banner flotante de instalación como App (PWA) -->
   <div id="installBanner" class="install-banner hidden" role="dialog" aria-label="Instalar aplicación">
     <div class="install-banner-left">
       <div class="brand-logo" style="width:36px;height:36px;font-size:18px;" aria-hidden="true">M</div>
@@ -569,6 +691,20 @@
           <button type="submit" class="btn btn-accent">Ingresar</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- Modal Info Temporal -->
+  <div id="tempInfoModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:380px;">
+      <div class="modal-head">
+        <h3 id="tempInfoTitle" class="modal-title">Producto temporal</h3>
+        <button type="button" class="modal-close" data-close="tempInfoModal">✕</button>
+      </div>
+      <div id="tempInfoBody" class="info-callout"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-accent" data-close="tempInfoModal">Entendido</button>
+      </div>
     </div>
   </div>
 
@@ -619,6 +755,18 @@
           <label class="form-label">Nota temporal (se muestra al tocar "i")</label>
           <textarea id="recipeTempNote" rows="2" class="form-control" placeholder="Esta hamburguesa es temporal/limitada y puede ser retirada del menú."></textarea>
         </div>
+        <div class="form-group">
+          <label class="form-label">Foto del embalaje (opcional)</label>
+          <input id="recipePhotoInput" type="file" accept="image/*" class="form-control" style="padding:7px 10px;font-size:13px;" />
+          <input type="hidden" id="recipePhotoData" />
+          <div id="recipePhotoPreviewWrap" class="photo-preview-box hidden">
+            <img id="recipePhotoPreview" src="" alt="Vista previa del embalaje" />
+            <div style="display:flex;flex-direction:column;gap:4px;min-width:0;">
+              <span style="font-size:12px;font-weight:700;">Foto cargada</span>
+              <button type="button" id="btnRemoveRecipePhoto" class="btn btn-danger btn-sm" style="width:fit-content;">Quitar foto</button>
+            </div>
+          </div>
+        </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-alt" data-close="recipeModal">Cancelar</button>
           <button type="submit" class="btn btn-accent">Guardar</button>
@@ -627,66 +775,59 @@
     </div>
   </div>
 
-  <!-- Modal Info Temporal -->
-  <div id="tempInfoModal" class="modal-backdrop hidden">
-    <div class="modal" style="max-width:380px;">
-      <div class="modal-head">
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="info-btn" style="width:24px;height:24px;font-size:13px;">i</span>
-          <h3 id="tempInfoTitle" class="modal-title">Edición Temporal</h3>
+  <!-- Modal Vista Previa de Foto y Detalle de Receta -->
+  <div id="photoModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:440px;padding:18px;">
+      <div class="modal-head" style="margin-bottom:10px;">
+        <div>
+          <h3 id="photoModalTitle" class="modal-title">Embalaje</h3>
+          <span id="photoModalPan" class="pan-pill" style="display:inline-block;margin-top:4px;"></span>
         </div>
-        <button type="button" class="modal-close" data-close="tempInfoModal">✕</button>
+        <button type="button" class="modal-close" data-close="photoModal">✕</button>
       </div>
-      <div id="tempInfoBody" class="info-callout"></div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-accent" data-close="tempInfoModal">Entendido</button>
+      <div style="border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-surface-alt);margin-bottom:12px;">
+        <img id="photoModalImg" src="" alt="Foto del embalaje" style="width:100%;max-height:48vh;object-fit:contain;display:block;" />
+      </div>
+      <div id="photoModalDetails" style="display:flex;flex-direction:column;gap:8px;"></div>
+      <div class="modal-footer" style="margin-top:14px;">
+        <button type="button" class="btn btn-accent" data-close="photoModal">Cerrar</button>
       </div>
     </div>
   </div>
 
-  <!-- Modal Parrilla / Fritos -->
-  <div id="cookModal" class="modal-backdrop hidden">
-    <div class="modal">
+  <!-- Modal Referencia Visual (Pan o Carne) -->
+  <div id="refModal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;">
       <div class="modal-head">
-        <h3 id="cookModalTitle" class="modal-title">Nueva cocción</h3>
-        <button type="button" class="modal-close" data-close="cookModal">✕</button>
+        <h3 class="modal-title">Agregar foto de Pan o Carne</h3>
+        <button type="button" class="modal-close" data-close="refModal">✕</button>
       </div>
-      <form id="cookForm">
-        <input type="hidden" id="cookId" />
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Estación *</label>
-            <select id="cookStation" class="form-control" required>
-              <option value="parrilla">Parrilla</option>
-              <option value="fritos">Fritos</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">Tiempo *</label>
-            <input id="cookTime" type="text" class="form-control" required placeholder="Ej: 45 s" />
-          </div>
+      <form id="refForm">
+        <div class="form-group">
+          <label class="form-label">Nombre / Etiqueta *</label>
+          <input id="refTitle" type="text" class="form-control" required placeholder="Ej: Pan XL o Carne de 1/4" />
         </div>
         <div class="form-group">
-          <label class="form-label">Producto *</label>
-          <input id="cookTitle" type="text" class="form-control" required placeholder="Ej: Carne de 10" />
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">Temp. / Placa</label>
-            <input id="cookTemp" type="text" class="form-control" placeholder="Ej: 71,1 °C" />
-          </div>
-          <div class="form-group">
-            <label class="form-label">Tanda</label>
-            <input id="cookBatch" type="text" class="form-control" placeholder="Ej: 6 / placa" />
-          </div>
+          <label class="form-label">Categoría *</label>
+          <select id="refCat" class="form-control" required>
+            <option value="Pan">Pan</option>
+            <option value="Carne">Carne</option>
+            <option value="Pollo">Pollo</option>
+            <option value="Otro">Otro</option>
+          </select>
         </div>
         <div class="form-group">
-          <label class="form-label">UHC / Retiro / Detalle</label>
-          <textarea id="cookDetail" rows="2" class="form-control" placeholder="Ej: UHC 15 min · Salar y retirar de der. a izq."></textarea>
+          <label class="form-label">Foto *</label>
+          <input id="refPhotoInput" type="file" accept="image/*" class="form-control" style="padding:7px 10px;font-size:13px;" required />
+          <input type="hidden" id="refPhotoData" />
+          <div id="refPhotoPreviewWrap" class="photo-preview-box hidden">
+            <img id="refPhotoPreview" src="" alt="Vista previa" />
+            <span style="font-size:12px;font-weight:700;">Foto lista para guardar</span>
+          </div>
         </div>
         <div class="modal-footer">
-          <button type="button" class="btn btn-alt" data-close="cookModal">Cancelar</button>
-          <button type="submit" class="btn btn-accent">Guardar</button>
+          <button type="button" class="btn btn-alt" data-close="refModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar foto</button>
         </div>
       </form>
     </div>
@@ -714,6 +855,52 @@
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-alt" data-close="hygieneModal">Cancelar</button>
+          <button type="submit" class="btn btn-accent">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Cocción -->
+  <div id="cookModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="cookModalTitle" class="modal-title">Nueva cocción</h3>
+        <button type="button" class="modal-close" data-close="cookModal">✕</button>
+      </div>
+      <form id="cookForm">
+        <input type="hidden" id="cookId" />
+        <div class="form-group">
+          <label class="form-label">Estación *</label>
+          <select id="cookStation" class="form-control" required>
+            <option value="parrilla">Parrilla</option>
+            <option value="fritos">Fritos</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Producto *</label>
+          <input id="cookTitle" type="text" class="form-control" required placeholder="Ej: Carne de 10" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Tiempo *</label>
+            <input id="cookTime" type="text" class="form-control" required placeholder="Ej: 45 s" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Temperatura</label>
+            <input id="cookTemp" type="text" class="form-control" placeholder="Ej: 71,1°C" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Tanda</label>
+          <input id="cookBatch" type="text" class="form-control" placeholder="Ej: 6 / placa" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">Detalle / Indicaciones</label>
+          <textarea id="cookDetail" rows="2" class="form-control"></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-alt" data-close="cookModal">Cancelar</button>
           <button type="submit" class="btn btn-accent">Guardar</button>
         </div>
       </form>
@@ -763,9 +950,7 @@
       <p style="margin:0 0 12px;font-size:12.5px;color:var(--text-muted);">
         Agregá o eliminá PINs de 4 dígitos (por ejemplo, los últimos 4 números del DNI). No se puede borrar el último Súper Admin.
       </p>
-
       <div id="pinsList" style="display:flex;flex-direction:column;gap:8px;margin-bottom:16px;max-height:220px;overflow-y:auto;"></div>
-
       <form id="pinAddForm" style="border-top:1px solid var(--border);padding-top:14px;">
         <div class="form-group">
           <label class="form-label">Nombre / Etiqueta *</label>
@@ -801,38 +986,77 @@
         try {
           var raw = window.localStorage.getItem(key);
           return raw ? JSON.parse(raw) : fallback;
-        } catch (err) {
-          return fallback;
-        }
+        } catch (err) { return fallback; }
       }
       function safeSet(key, val) {
-        try {
-          window.localStorage.setItem(key, JSON.stringify(val));
-        } catch (err) {}
+        try { window.localStorage.setItem(key, JSON.stringify(val)); } catch (err) {}
       }
       function safeGetStr(key, fallback) {
         try {
           var raw = window.localStorage.getItem(key);
           return raw || fallback;
-        } catch (err) {
-          return fallback;
-        }
+        } catch (err) { return fallback; }
       }
       function safeSetStr(key, val) {
-        try {
-          window.localStorage.setItem(key, val);
-        } catch (err) {}
+        try { window.localStorage.setItem(key, val); } catch (err) {}
       }
-      function clone(obj) {
-        return JSON.parse(JSON.stringify(obj));
-      }
+      function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
       function esc(str) {
         return String(str == null ? '' : str)
-          .replace(/&/g, '&amp;')
-          .replace(/</g, '&lt;')
-          .replace(/>/g, '&gt;')
-          .replace(/"/g, '&quot;')
-          .replace(/'/g, '&#39;');
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById('toast');
+        var tx = document.getElementById('toastText');
+        if (!el || !tx) return;
+        tx.textContent = msg;
+        el.classList.remove('hidden');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2400);
+      }
+
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+      function closeModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function applyTheme(t) {
+        state.theme = t;
+        document.documentElement.setAttribute('data-theme', t);
+        safeSetStr(STORAGE.theme, t);
+        document.querySelectorAll('.theme-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.themeSet === t);
+        });
+      }
+
+      function compressImageFile(file, maxSize, quality, callback) {
+        var reader = new FileReader();
+        reader.onload = function (ev) {
+          var img = new Image();
+          img.onload = function () {
+            var w = img.width, h = img.height;
+            if (w > maxSize || h > maxSize) {
+              if (w > h) { h = Math.round((h * maxSize) / w); w = maxSize; }
+              else { w = Math.round((w * maxSize) / h); h = maxSize; }
+            }
+            var canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            try { callback(canvas.toDataURL('image/jpeg', quality)); }
+            catch (err) { callback(ev.target.result); }
+          };
+          img.onerror = function () { callback(''); };
+          img.src = ev.target.result;
+        };
+        reader.onerror = function () { callback(''); };
+        reader.readAsDataURL(file);
       }
 
       var STORAGE = {
@@ -843,7 +1067,8 @@
         theme: 'mc_clean_v1_theme',
         master: 'mc_clean_v1_master',
         pins: 'mc_clean_v1_pins',
-        hygiene: 'mc_clean_v1_hygiene'
+        hygiene: 'mc_clean_v1_hygiene',
+        refs: 'mc_clean_v1_refs'
       };
       var FIREBASE_URL = 'https://guia-cocina-mcd-default-rtdb.firebaseio.com/guia.json';
       var DEFAULT_HYGIENE = {
@@ -856,7 +1081,6 @@
         { id: 'pin_admin_default', label: 'Admin General', pin: '2027', role: 'admin' }
       ];
       var DEFAULT_TEMP_MSG = 'Esta hamburguesa es una edición temporal/limitada y puede ser retirada del menú en cualquier momento.';
-
       var PAN_CHIPS = ['Todos', 'Temporales', '1. Regular', '2. 1/4 (Sésamo)', '3. Big Mac', '4. XL', '5. Papa', '6. Kayser', 'Ensaladas'];
       var EXP_CATS = ['Todas', 'En Mesa y Cámara', 'Panes', 'En UHC'];
 
@@ -955,11 +1179,14 @@
         cooks: safeGet(STORAGE.cooks, clone(DEFAULT_COOKS)),
         exps: safeGet(STORAGE.exps, clone(DEFAULT_EXPS)),
         hygiene: safeGet(STORAGE.hygiene, clone(DEFAULT_HYGIENE)),
+        refs: safeGet(STORAGE.refs, []),
+        refsOpen: false,
         checklist: safeGet(STORAGE.checklist, {})
       };
 
       if (!Array.isArray(state.pins) || !state.pins.length) state.pins = clone(DEFAULT_PINS);
       if (!state.hygiene || typeof state.hygiene !== 'object') state.hygiene = clone(DEFAULT_HYGIENE);
+      if (!Array.isArray(state.refs)) state.refs = [];
 
       function syncToCloud() {
         var payload = {
@@ -967,6 +1194,7 @@
           cooks: state.cooks,
           exps: state.exps,
           hygiene: state.hygiene,
+          refs: state.refs,
           pins: state.pins,
           master: safeGet(STORAGE.master, null),
           updatedAt: new Date().toISOString()
@@ -982,20 +1210,19 @@
         fetch(FIREBASE_URL, { cache: 'no-store' })
           .then(function (res) { return res.ok ? res.json() : null; })
           .then(function (data) {
-            if (!data || typeof data !== 'object') {
-              syncToCloud();
-              return;
-            }
+            if (!data || typeof data !== 'object') { syncToCloud(); return; }
             if (Array.isArray(data.recipes)) state.recipes = data.recipes;
             if (Array.isArray(data.cooks)) state.cooks = data.cooks;
             if (Array.isArray(data.exps)) state.exps = data.exps;
             if (data.hygiene && typeof data.hygiene === 'object') state.hygiene = data.hygiene;
+            if (Array.isArray(data.refs)) state.refs = data.refs;
             if (Array.isArray(data.pins) && data.pins.length) state.pins = data.pins;
             if (data.master && typeof data.master === 'object') safeSet(STORAGE.master, data.master);
             safeSet(STORAGE.recipes, state.recipes);
             safeSet(STORAGE.cooks, state.cooks);
             safeSet(STORAGE.exps, state.exps);
             safeSet(STORAGE.hygiene, state.hygiene);
+            safeSet(STORAGE.refs, state.refs);
             safeSet(STORAGE.pins, state.pins);
             renderAll();
           })
@@ -1007,35 +1234,82 @@
         safeSet(STORAGE.cooks, state.cooks);
         safeSet(STORAGE.exps, state.exps);
         safeSet(STORAGE.hygiene, state.hygiene);
+        safeSet(STORAGE.refs, state.refs);
         safeSet(STORAGE.checklist, state.checklist);
         safeSet(STORAGE.pins, state.pins);
         syncToCloud();
       }
 
-      var toastTimer = null;
-      function toast(msg) {
-        var el = document.getElementById('toast');
-        document.getElementById('toastText').textContent = msg;
-        el.classList.remove('hidden');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () { el.classList.add('hidden'); }, 2200);
+      function getIngClass(text) {
+        var s = String(text || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        if (s.indexOf('ketchup') !== -1) return 'ing-ketchup';
+        if (s.indexOf('mostaza') !== -1) return 'ing-mostaza';
+        if (s.indexOf('mayonesa') !== -1) return 'ing-mayo';
+        if (s.indexOf('tasty') !== -1) return 'ing-tasty';
+        if (s.indexOf('big mac') !== -1) return 'ing-bigmac';
+        if (s.indexOf('mequi') !== -1) return 'ing-mequi';
+        if (s.indexOf('cheddar fundido') !== -1) return 'ing-cheddar';
+        if (s.indexOf('lechuga') !== -1 || s.indexOf('mix') !== -1) return 'ing-lechuga';
+        if (s.indexOf('tomate') !== -1) return 'ing-tomate';
+        if (s.indexOf('cebolla') !== -1) return 'ing-cebolla';
+        if (s.indexOf('bacon') !== -1) return 'ing-bacon';
+        if (s.indexOf('pepino') !== -1) return 'ing-pepino';
+        if (s.indexOf('parmesano') !== -1) return 'ing-parmesano';
+        if (s.indexOf('queso') !== -1) return 'ing-queso';
+        if (s.indexOf('palta') !== -1) return 'ing-palta';
+        if (s.indexOf('pollo') !== -1 || s.indexOf('crispy') !== -1) return 'ing-pollo';
+        if (s.indexOf('carne') !== -1) return 'ing-carne';
+        return '';
       }
 
-      function openModal(id) {
-        var m = document.getElementById(id);
-        if (m) m.classList.remove('hidden');
-      }
-      function closeModal(id) {
-        var m = document.getElementById(id);
-        if (m) m.classList.add('hidden');
-      }
+      var PAN_ORDER = {
+        '1. Regular': 1, '2. 1/4 (Sésamo)': 2, '3. Big Mac': 3,
+        '4. XL': 4, '5. Papa': 5, '6. Kayser': 6, 'Ensaladas': 7
+      };
 
-      function applyTheme(t) {
-        state.theme = t;
-        document.documentElement.setAttribute('data-theme', t);
-        safeSetStr(STORAGE.theme, t);
-        document.querySelectorAll('.theme-btn').forEach(function (btn) {
-          btn.classList.toggle('active', btn.dataset.themeSet === t);
+      function renderRefs() {
+        var countEl = document.getElementById('refsCount');
+        var grid = document.getElementById('refsGrid');
+        var content = document.getElementById('refsContent');
+        var toggleBtn = document.getElementById('btnToggleRefs');
+        if (!grid || !content) return;
+        countEl.textContent = state.refs.length ? ('(' + state.refs.length + ')') : '(vacío)';
+        content.classList.toggle('hidden', !state.refsOpen);
+        toggleBtn.textContent = state.refsOpen ? 'Ocultar' : 'Mostrar';
+
+        if (!state.refs.length) {
+          grid.innerHTML = '<div style="grid-column:1/-1;font-size:12.5px;color:var(--text-muted);padding:6px 0;">Todavía no hay fotos de referencia de panes o carnes.</div>';
+          return;
+        }
+        var isAdmin = state.adminRole !== null;
+        grid.innerHTML = state.refs.map(function (ref) {
+          return '<div class="ref-card" data-open-ref="' + esc(ref.id) + '">' +
+            '<img src="' + esc(ref.photo) + '" alt="' + esc(ref.title) + '" loading="lazy" />' +
+            '<div class="ref-card-body">' +
+              '<span class="ref-card-cat">' + esc(ref.cat) + '</span>' +
+              '<span class="ref-card-title">' + esc(ref.title) + '</span>' +
+              (isAdmin ? '<button type="button" class="btn btn-danger btn-sm" style="margin-top:4px;padding:3px 6px;font-size:10px;" data-del-ref="' + esc(ref.id) + '">Eliminar</button>' : '') +
+            '</div></div>';
+        }).join('');
+
+        grid.querySelectorAll('[data-open-ref]').forEach(function (el) {
+          el.addEventListener('click', function (ev) {
+            if (ev.target.closest('[data-del-ref]')) return;
+            var ref = state.refs.find(function (x) { return x.id === el.dataset.openRef; });
+            if (!ref) return;
+            document.getElementById('photoModalTitle').textContent = ref.title;
+            document.getElementById('photoModalPan').textContent = ref.cat;
+            document.getElementById('photoModalImg').src = ref.photo || '';
+            document.getElementById('photoModalDetails').innerHTML = '';
+            openModal('photoModal');
+          });
+        });
+        grid.querySelectorAll('[data-del-ref]').forEach(function (btn) {
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            state.refs = state.refs.filter(function (x) { return x.id !== btn.dataset.delRef; });
+            persist(); renderRefs(); toast('Foto de referencia eliminada');
+          });
         });
       }
 
@@ -1046,31 +1320,17 @@
         document.getElementById('btnOpenAdmin').textContent = isAdmin ? (isSuper ? 'Súper Admin' : 'Admin ✓') : 'Admin';
         document.getElementById('adminRoleLabel').textContent = state.adminLabel || (isSuper ? 'Súper Admin' : 'Admin');
         document.getElementById('adminRoleHint').textContent = isSuper ? 'Control total y PINs' : 'Solo edición';
-        document.querySelectorAll('.admin-only').forEach(function (el) {
-          el.classList.toggle('hidden', !isAdmin);
-        });
-        document.querySelectorAll('.super-only').forEach(function (el) {
-          el.classList.toggle('hidden', !isSuper);
-        });
-      }
-
-      function parseDuration(str) {
-        var s = String(str || '').toLowerCase();
-        var m = s.match(/(\d+(?:[.,]\d+)?)\s*(min(?:uto)?s?|horas?|h|d[ií]as?)/);
-        if (!m) return { minutes: 9999999, label: 'Sin tiempo definido' };
-        var n = parseFloat(m[1].replace(',', '.'));
-        var u = m[2];
-        if (u.indexOf('min') === 0) return { minutes: n, label: n + ' min' };
-        if (u === 'h' || u.indexOf('hora') === 0) return { minutes: n * 60, label: n + ' h' };
-        return { minutes: n * 1440, label: n === 1 ? '1 día' : n + ' días' };
+        document.querySelectorAll('.admin-only').forEach(function (el) { el.classList.toggle('hidden', !isAdmin); });
+        document.querySelectorAll('.super-only').forEach(function (el) { el.classList.toggle('hidden', !isSuper); });
       }
 
       function renderPanChips() {
-        var container = document.getElementById('panChips');
-        container.innerHTML = PAN_CHIPS.map(function (c) {
+        var el = document.getElementById('panChips');
+        if (!el) return;
+        el.innerHTML = PAN_CHIPS.map(function (c) {
           return '<button type="button" class="chip' + (state.activePan === c ? ' active' : '') + '" data-pan="' + esc(c) + '">' + esc(c) + '</button>';
         }).join('');
-        container.querySelectorAll('[data-pan]').forEach(function (btn) {
+        el.querySelectorAll('[data-pan]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.activePan = btn.dataset.pan;
             renderPanChips();
@@ -1079,14 +1339,54 @@
         });
       }
 
+      function parseDuration(detail) {
+        var s = String(detail || '').toLowerCase();
+        var m = s.match(/(\d+(?:[.,]\d+)?)\s*(min(?:uto)?s?|h(?:ora)?s?|d[ií]as?)/);
+        if (!m) return { minutes: Number.MAX_SAFE_INTEGER, label: 'Sin tiempo' };
+        var num = parseFloat(m[1].replace(',', '.'));
+        var unit = m[2];
+        if (unit.indexOf('min') === 0) return { minutes: num, label: num + ' min' };
+        if (unit.indexOf('h') === 0) return { minutes: num * 60, label: num + ' h' };
+        return { minutes: num * 1440, label: num === 1 ? '1 día' : num + ' días' };
+      }
+
+      function sortRecipesList(arr) {
+        return arr.slice().sort(function (a, b) {
+          var hasOA = typeof a.order === 'number';
+          var hasOB = typeof b.order === 'number';
+          if (hasOA && hasOB) return a.order - b.order;
+          if (hasOA) return -1;
+          if (hasOB) return 1;
+          var ta = a.esTemporal ? 0 : 1, tb = b.esTemporal ? 0 : 1;
+          if (ta !== tb) return ta - tb;
+          var pa = PAN_ORDER[a.pan] || 99, pb = PAN_ORDER[b.pan] || 99;
+          if (pa !== pb) return pa - pb;
+          return String(a.name || '').localeCompare(String(b.name || ''), 'es');
+        });
+      }
+
+      function moveRecipe(id, dir) {
+        var ordered = sortRecipesList(state.recipes);
+        var idx = ordered.findIndex(function (x) { return x.id === id; });
+        var target = idx + dir;
+        if (idx === -1 || target < 0 || target >= ordered.length) return;
+        var tmp = ordered[idx];
+        ordered[idx] = ordered[target];
+        ordered[target] = tmp;
+        ordered.forEach(function (item, i) { item.order = i; });
+        state.recipes = ordered;
+        persist();
+        renderRecipes();
+      }
+
       function renderRecipes() {
         var q = state.search.toLowerCase().trim();
         var isAdmin = state.adminRole !== null;
-        var list = state.recipes.filter(function (r) {
+        var list = sortRecipesList(state.recipes.filter(function (r) {
           var okPan = state.activePan === 'Todos' ? true : state.activePan === 'Temporales' ? Boolean(r.esTemporal) : r.pan === state.activePan;
           var hay = (r.name + ' ' + r.pan + ' ' + r.ingredients + ' ' + (r.protein || '') + ' ' + (r.notes || '') + (r.esTemporal ? ' temporal limitada' : '')).toLowerCase();
           return okPan && (!q || hay.indexOf(q) !== -1);
-        });
+        }));
 
         document.getElementById('recipesCount').textContent = list.length + (list.length === 1 ? ' producto' : ' productos');
         var grid = document.getElementById('recipesGrid');
@@ -1098,26 +1398,56 @@
         grid.innerHTML = list.map(function (r) {
           var pills = (r.ingredients && r.ingredients !== '—') ? r.ingredients.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
           var isTemp = Boolean(r.esTemporal);
-          return '' +
-            '<article class="card' + (isTemp ? ' card-temporal' : '') + '">' +
-              '<div style="display:flex;flex-direction:column;gap:10px;">' +
-                '<div class="card-top">' +
-                  '<div class="card-title-wrap">' +
-                    (isTemp ? '<div class="temp-row"><span class="badge-temporal">TEMPORAL</span><button type="button" class="info-btn" data-temp-info="' + esc(r.id) + '" aria-label="Info temporal">i</button></div>' : '') +
-                    '<h3 class="card-title">' + esc(r.name) + '</h3>' +
-                  '</div>' +
-                  '<span class="pan-pill">' + esc(r.pan) + '</span>' +
-                '</div>' +
-                (r.protein ? '<div class="protein-box">' + esc(r.protein) + '</div>' : '') +
-                (pills.length ? '<div class="pills-list">' + pills.map(function (p) { return '<span class="ing-pill">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
-                (r.notes ? '<p class="card-note">' + esc(r.notes) + '</p>' : '') +
+          var hasPhoto = Boolean(r.photo);
+
+          return '<article class="card' + (isTemp ? ' card-temporal' : '') + '">' +
+            '<div style="display:flex;flex-direction:column;gap:10px;">' +
+              '<div class="card-top"><div class="card-title-wrap">' +
+                (isTemp ? '<div class="temp-row"><span class="badge-temporal">TEMPORAL</span><button type="button" class="info-btn" data-temp-info="' + esc(r.id) + '" aria-label="Info temporal">i</button></div>' : '') +
+                '<h3 class="card-title">' + esc(r.name) + '</h3></div>' +
+                '<span class="pan-pill">' + esc(r.pan) + '</span></div>' +
+              (r.protein ? '<div class="protein-box">' + esc(r.protein) + '</div>' : '') +
+              (pills.length ? '<div class="pills-list">' + pills.map(function (p) { return '<span class="ing-pill ' + getIngClass(p) + '">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
+              (hasPhoto ? '<div class="recipe-thumb-wrap" data-open-recipe="' + esc(r.id) + '" title="Tocá para ver la foto en grande">' +
+                '<img src="' + esc(r.photo) + '" alt="Embalaje ' + esc(r.name) + '" loading="lazy" />' +
+                '<span class="recipe-thumb-badge">Ampliar</span></div>' : '') +
+              (r.notes ? '<p class="card-note">' + esc(r.notes) + '</p>' : '') +
+            '</div>' +
+            (isAdmin ? '<div class="card-actions" style="justify-content:space-between;flex-wrap:wrap;">' +
+              '<div style="display:flex;gap:4px;">' +
+                '<button type="button" class="btn btn-alt btn-sm" data-move-up="' + esc(r.id) + '" title="Subir">▲</button>' +
+                '<button type="button" class="btn btn-alt btn-sm" data-move-down="' + esc(r.id) + '" title="Bajar">▼</button>' +
               '</div>' +
-              (isAdmin ? '<div class="card-actions">' +
+              '<div style="display:flex;gap:6px;">' +
                 '<button type="button" class="btn btn-alt btn-sm" data-edit-recipe="' + esc(r.id) + '">Editar</button>' +
                 '<button type="button" class="btn btn-danger btn-sm" data-del-recipe="' + esc(r.id) + '">Eliminar</button>' +
-              '</div>' : '') +
-            '</article>';
+              '</div>' +
+            '</div>' : '') +
+          '</article>';
         }).join('');
+
+        grid.querySelectorAll('[data-open-recipe]').forEach(function (el) {
+          el.addEventListener('click', function () {
+            var r = state.recipes.find(function (x) { return x.id === el.dataset.openRecipe; });
+            if (!r) return;
+            var pills = (r.ingredients && r.ingredients !== '—') ? r.ingredients.split(',').map(function (s) { return s.trim(); }).filter(Boolean) : [];
+            document.getElementById('photoModalTitle').textContent = r.name;
+            document.getElementById('photoModalPan').textContent = r.pan;
+            document.getElementById('photoModalImg').src = r.photo || '';
+            document.getElementById('photoModalDetails').innerHTML =
+              (r.protein ? '<div class="protein-box">' + esc(r.protein) + '</div>' : '') +
+              (pills.length ? '<div class="pills-list">' + pills.map(function (p) { return '<span class="ing-pill ' + getIngClass(p) + '">' + esc(p) + '</span>'; }).join('') + '</div>' : '') +
+              (r.notes ? '<p class="card-note" style="margin:2px 0 0;">' + esc(r.notes) + '</p>' : '');
+            openModal('photoModal');
+          });
+        });
+
+        grid.querySelectorAll('[data-move-up]').forEach(function (btn) {
+          btn.addEventListener('click', function () { moveRecipe(btn.dataset.moveUp, -1); });
+        });
+        grid.querySelectorAll('[data-move-down]').forEach(function (btn) {
+          btn.addEventListener('click', function () { moveRecipe(btn.dataset.moveDown, 1); });
+        });
 
         grid.querySelectorAll('[data-temp-info]').forEach(function (btn) {
           btn.addEventListener('click', function () {
@@ -1135,9 +1465,7 @@
         grid.querySelectorAll('[data-del-recipe]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.recipes = state.recipes.filter(function (x) { return x.id !== btn.dataset.delRecipe; });
-            persist();
-            renderRecipes();
-            toast('Receta eliminada');
+            persist(); renderRecipes(); toast('Receta eliminada');
           });
         });
       }
@@ -1159,41 +1487,26 @@
         renderHygiene();
         var q = state.search.toLowerCase().trim();
         var isAdmin = state.adminRole !== null;
-
         function cardHtml(item) {
-          return '' +
-            '<article class="card">' +
-              '<div class="card-top">' +
-                '<h3 class="card-title">' + esc(item.title) + '</h3>' +
-                (isAdmin ? '<div style="display:flex;gap:6px;">' +
-                  '<button type="button" class="btn btn-alt btn-sm" data-edit-cook="' + esc(item.id) + '">Editar</button>' +
-                  '<button type="button" class="btn btn-danger btn-sm" data-del-cook="' + esc(item.id) + '">✕</button>' +
-                '</div>' : '') +
-              '</div>' +
-              '<div class="metrics-grid">' +
-                '<div class="metric-box"><div class="metric-label">Tiempo</div><div class="metric-val highlight">' + esc(item.time) + '</div></div>' +
-                '<div class="metric-box"><div class="metric-label">Temp.</div><div class="metric-val">' + esc(item.temp || '—') + '</div></div>' +
-                '<div class="metric-box"><div class="metric-label">Tanda</div><div class="metric-val">' + esc(item.batch || '—') + '</div></div>' +
-              '</div>' +
-              (item.detail ? '<p class="metric-detail">' + esc(item.detail) + '</p>' : '') +
-            '</article>';
+          return '<article class="card"><div class="card-top"><h3 class="card-title">' + esc(item.title) + '</h3>' +
+            (isAdmin ? '<div style="display:flex;gap:6px;"><button type="button" class="btn btn-alt btn-sm" data-edit-cook="' + esc(item.id) + '">Editar</button><button type="button" class="btn btn-danger btn-sm" data-del-cook="' + esc(item.id) + '">✕</button></div>' : '') +
+            '</div><div class="metrics-grid">' +
+              '<div class="metric-box"><div class="metric-label">Tiempo</div><div class="metric-val highlight">' + esc(item.time) + '</div></div>' +
+              '<div class="metric-box"><div class="metric-label">Temp.</div><div class="metric-val">' + esc(item.temp || '—') + '</div></div>' +
+              '<div class="metric-box"><div class="metric-label">Tanda</div><div class="metric-val">' + esc(item.batch || '—') + '</div></div>' +
+            '</div>' + (item.detail ? '<p class="metric-detail">' + esc(item.detail) + '</p>' : '') + '</article>';
         }
-
         var g = state.cooks.filter(function (c) { return c.station === 'parrilla' && (!q || (c.title + ' ' + c.time + ' ' + c.detail).toLowerCase().indexOf(q) !== -1); });
         var f = state.cooks.filter(function (c) { return c.station === 'fritos' && (!q || (c.title + ' ' + c.time + ' ' + c.detail).toLowerCase().indexOf(q) !== -1); });
-
         document.getElementById('grillList').innerHTML = g.length ? g.map(cardHtml).join('') : '<div class="empty-state">Sin resultados en Parrilla.</div>';
         document.getElementById('friedList').innerHTML = f.length ? f.map(cardHtml).join('') : '<div class="empty-state">Sin resultados en Fritos.</div>';
-
         document.querySelectorAll('[data-edit-cook]').forEach(function (btn) {
           btn.addEventListener('click', function () { openCookForm(btn.dataset.editCook); });
         });
         document.querySelectorAll('[data-del-cook]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.cooks = state.cooks.filter(function (x) { return x.id !== btn.dataset.delCook; });
-            persist();
-            renderCooks();
-            toast('Cocción eliminada');
+            persist(); renderCooks(); toast('Cocción eliminada');
           });
         });
       }
@@ -1206,8 +1519,7 @@
         el.querySelectorAll('[data-expcat]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.activeExpCat = btn.dataset.expcat;
-            renderExpChips();
-            renderExps();
+            renderExpChips(); renderExps();
           });
         });
       }
@@ -1225,9 +1537,7 @@
               if (a.dur.minutes !== b.dur.minutes) return a.dur.minutes - b.dur.minutes;
               return a.name.localeCompare(b.name, 'es');
             });
-
           if (!items.length && !isAdmin) return '';
-
           var groups = [];
           items.forEach(function (it) {
             var last = groups[groups.length - 1];
@@ -1235,34 +1545,21 @@
             else groups.push({ label: it.dur.label, items: [it] });
           });
 
-          return '' +
-            '<div class="exp-block">' +
-              '<div class="exp-block-head">' +
-                '<h3 class="exp-block-title">' + esc(block) + ' <span style="font-size:12px;color:var(--text-muted);font-weight:600;">(' + items.length + ')</span></h3>' +
-                (isAdmin ? '<button type="button" class="btn btn-accent btn-sm" data-add-exp="' + esc(block) + '">+ Agregar</button>' : '') +
-              '</div>' +
-              (groups.length ? groups.map(function (g) {
-                return '' +
-                  '<div class="exp-group-head"><span>⏱ ' + esc(g.label) + '</span><span>' + g.items.length + '</span></div>' +
-                  g.items.map(function (it) {
-                    return '' +
-                      '<div class="exp-row">' +
-                        '<div class="exp-name">' + esc(it.name) + '</div>' +
-                        '<div class="exp-right">' +
-                          '<span class="exp-detail">' + esc(it.detail) + '</span>' +
-                          (isAdmin ? '<div style="display:flex;gap:6px;">' +
-                            '<button type="button" class="btn btn-alt btn-sm" data-edit-exp="' + esc(it.id) + '">Editar</button>' +
-                            '<button type="button" class="btn btn-danger btn-sm" data-del-exp="' + esc(it.id) + '">✕</button>' +
-                          '</div>' : '') +
-                        '</div>' +
-                      '</div>';
-                  }).join('');
-              }).join('') : '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">Sin ítems en este bloque.</div>') +
-            '</div>';
+          return '<div class="exp-block"><div class="exp-block-head">' +
+            '<h3 class="exp-block-title">' + esc(block) + ' <span style="font-size:12px;color:var(--text-muted);font-weight:600;">(' + items.length + ')</span></h3>' +
+            (isAdmin ? '<button type="button" class="btn btn-accent btn-sm" data-add-exp="' + esc(block) + '">+ Agregar</button>' : '') +
+            '</div>' + (groups.length ? groups.map(function (g) {
+              return '<div class="exp-group-head"><span>⏱ ' + esc(g.label) + '</span><span>' + g.items.length + '</span></div>' +
+                g.items.map(function (it) {
+                  return '<div class="exp-row"><div class="exp-name">' + esc(it.name) + '</div><div class="exp-right">' +
+                    '<span class="exp-detail">' + esc(it.detail) + '</span>' +
+                    (isAdmin ? '<div style="display:flex;gap:6px;"><button type="button" class="btn btn-alt btn-sm" data-edit-exp="' + esc(it.id) + '">Editar</button><button type="button" class="btn btn-danger btn-sm" data-del-exp="' + esc(it.id) + '">✕</button></div>' : '') +
+                  '</div></div>';
+                }).join('');
+            }).join('') : '<div style="padding:18px;text-align:center;color:var(--text-muted);font-size:13px;">Sin ítems en este bloque.</div>') + '</div>';
         }).join('');
 
         document.getElementById('expContainer').innerHTML = html || '<div class="empty-state">No se encontraron vencimientos.</div>';
-
         document.querySelectorAll('[data-add-exp]').forEach(function (btn) {
           btn.addEventListener('click', function () { openExpForm(null, btn.dataset.addExp); });
         });
@@ -1272,79 +1569,54 @@
         document.querySelectorAll('[data-del-exp]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             state.exps = state.exps.filter(function (x) { return x.id !== btn.dataset.delExp; });
-            persist();
-            renderExps();
-            toast('Vencimiento eliminado');
+            persist(); renderExps(); toast('Vencimiento eliminado');
           });
         });
       }
 
       function renderChecklist() {
-        var total = 0;
-        var done = 0;
+        var total = 0, done = 0;
         var html = SHIFT_STEPS.map(function (step, sIdx) {
-          return '' +
-            '<div class="step-card">' +
-              '<h3 class="step-title">' + esc(step.title) + '</h3>' +
-              step.items.map(function (item, iIdx) {
-                var key = sIdx + '_' + iIdx;
-                var checked = Boolean(state.checklist[key]);
-                total++;
-                if (checked) done++;
-                return '<label class="check-label">' +
-                  '<input type="checkbox" data-check="' + key + '"' + (checked ? ' checked' : '') + ' />' +
-                  '<span class="' + (checked ? 'check-done' : '') + '">' + esc(item) + '</span>' +
-                '</label>';
-              }).join('') +
-            '</div>';
+          return '<div class="step-card"><h3 class="step-title">' + esc(step.title) + '</h3>' +
+            step.items.map(function (item, iIdx) {
+              var key = sIdx + '_' + iIdx;
+              var checked = Boolean(state.checklist[key]);
+              total++; if (checked) done++;
+              return '<label class="check-label"><input type="checkbox" data-check="' + key + '"' + (checked ? ' checked' : '') + ' />' +
+                '<span class="' + (checked ? 'check-done' : '') + '">' + esc(item) + '</span></label>';
+            }).join('') + '</div>';
         }).join('');
-
         var pct = total ? Math.round((done / total) * 100) : 0;
         document.getElementById('progressLabel').textContent = pct + '% (' + done + '/' + total + ')';
         document.getElementById('progressFill').style.width = pct + '%';
         var grid = document.getElementById('checklistGrid');
         grid.innerHTML = html;
-
         grid.querySelectorAll('[data-check]').forEach(function (cb) {
           cb.addEventListener('change', function () {
             state.checklist[cb.dataset.check] = cb.checked;
-            persist();
-            renderChecklist();
+            persist(); renderChecklist();
           });
         });
       }
 
       function renderAll() {
-        syncAdminUI();
-        renderPanChips();
-        renderRecipes();
-        renderCooks();
-        renderExpChips();
-        renderExps();
-        renderChecklist();
+        syncAdminUI(); renderRefs(); renderPanChips(); renderRecipes();
+        renderCooks(); renderExpChips(); renderExps(); renderChecklist();
       }
 
       function renderPinsList() {
         var listEl = document.getElementById('pinsList');
         if (!listEl) return;
         var superCount = state.pins.filter(function (p) { return p.role === 'super_admin'; }).length;
-
         listEl.innerHTML = state.pins.map(function (p) {
           var isSuperPin = p.role === 'super_admin';
           var isLastSuper = isSuperPin && superCount <= 1;
-          return '' +
-            '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-surface-alt);border:1px solid var(--border);">' +
-              '<div style="min-width:0;">' +
-                '<div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.label) + '</div>' +
-                '<div style="display:flex;align-items:center;gap:6px;margin-top:2px;">' +
-                  '<span style="font-size:12px;font-weight:800;letter-spacing:0.12em;">' + esc(p.pin) + '</span>' +
-                  '<span class="admin-badge" style="' + (isSuperPin ? 'background:var(--accent-soft);border-color:var(--accent-soft-border);color:var(--text-main);' : '') + '">' + (isSuperPin ? 'Súper Admin' : 'Admin') + '</span>' +
-                '</div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-danger btn-sm" data-del-pin="' + esc(p.id) + '"' + (isLastSuper ? ' title="Último Súper Admin"' : '') + '>Eliminar</button>' +
-            '</div>';
+          return '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border-radius:12px;background:var(--bg-surface-alt);border:1px solid var(--border);">' +
+            '<div style="min-width:0;"><div style="font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + esc(p.label) + '</div>' +
+            '<div style="display:flex;align-items:center;gap:6px;margin-top:2px;"><span style="font-size:12px;font-weight:800;letter-spacing:0.12em;">' + esc(p.pin) + '</span>' +
+            '<span class="admin-badge" style="' + (isSuperPin ? 'background:var(--accent-soft);border-color:var(--accent-soft-border);color:var(--text-main);' : '') + '">' + (isSuperPin ? 'Súper Admin' : 'Admin') + '</span></div></div>' +
+            '<button type="button" class="btn btn-danger btn-sm" data-del-pin="' + esc(p.id) + '"' + (isLastSuper ? ' title="Último Súper Admin"' : '') + '>Eliminar</button></div>';
         }).join('');
-
         listEl.querySelectorAll('[data-del-pin]').forEach(function (btn) {
           btn.addEventListener('click', function () {
             var targetId = btn.dataset.delPin;
@@ -1354,14 +1626,10 @@
             if (target.role === 'super_admin' && countSuper <= 1) {
               var err = document.getElementById('pinAddError');
               err.textContent = 'No podés eliminar el último Súper Admin restante.';
-              err.classList.remove('hidden');
-              toast('Debe quedar al menos 1 Súper Admin');
-              return;
+              err.classList.remove('hidden'); toast('Debe quedar al menos 1 Súper Admin'); return;
             }
             state.pins = state.pins.filter(function (x) { return x.id !== targetId; });
-            persist();
-            renderPinsList();
-            toast('PIN eliminado');
+            persist(); renderPinsList(); toast('PIN eliminado');
           });
         });
       }
@@ -1369,11 +1637,15 @@
       function openPinsModal() {
         document.getElementById('pinAddForm').reset();
         document.getElementById('pinAddError').classList.add('hidden');
-        renderPinsList();
-        openModal('pinsModal');
+        renderPinsList(); openModal('pinsModal');
       }
 
       function openRecipeForm(id) {
+        var photoInput = document.getElementById('recipePhotoInput');
+        var photoData = document.getElementById('recipePhotoData');
+        var photoWrap = document.getElementById('recipePhotoPreviewWrap');
+        var photoImg = document.getElementById('recipePhotoPreview');
+        if (photoInput) photoInput.value = '';
         if (id) {
           var r = state.recipes.find(function (x) { return x.id === id; });
           if (!r) return;
@@ -1388,6 +1660,9 @@
           document.getElementById('recipeTemporal').checked = isTemp;
           document.getElementById('recipeTempNoteWrap').classList.toggle('hidden', !isTemp);
           document.getElementById('recipeTempNote').value = r.temporalNote || (isTemp ? DEFAULT_TEMP_MSG : '');
+          photoData.value = r.photo || '';
+          if (r.photo) { photoImg.src = r.photo; photoWrap.classList.remove('hidden'); }
+          else { photoImg.src = ''; photoWrap.classList.add('hidden'); }
         } else {
           document.getElementById('recipeModalTitle').textContent = 'Nueva receta';
           document.getElementById('recipeForm').reset();
@@ -1395,6 +1670,7 @@
           document.getElementById('recipeTemporal').checked = false;
           document.getElementById('recipeTempNoteWrap').classList.add('hidden');
           document.getElementById('recipeTempNote').value = '';
+          photoData.value = ''; photoImg.src = ''; photoWrap.classList.add('hidden');
         }
         openModal('recipeModal');
       }
@@ -1457,41 +1733,25 @@
       searchEl.addEventListener('input', function () {
         state.search = searchEl.value;
         clearEl.classList.toggle('hidden', !state.search);
-        renderRecipes();
-        renderCooks();
-        renderExps();
+        renderRecipes(); renderCooks(); renderExps();
       });
       clearEl.addEventListener('click', function () {
-        searchEl.value = '';
-        state.search = '';
-        clearEl.classList.add('hidden');
-        renderRecipes();
-        renderCooks();
-        renderExps();
+        searchEl.value = ''; state.search = ''; clearEl.classList.add('hidden');
+        renderRecipes(); renderCooks(); renderExps();
       });
-
       document.getElementById('expLocalSearch').addEventListener('input', function (e) {
-        state.expSearch = e.target.value;
-        renderExps();
+        state.expSearch = e.target.value; renderExps();
       });
-
       document.getElementById('btnResetChecklist').addEventListener('click', function () {
-        state.checklist = {};
-        persist();
-        renderChecklist();
-        toast('Checklist reiniciado');
+        state.checklist = {}; persist(); renderChecklist(); toast('Checklist reiniciado');
       });
-
       document.querySelectorAll('[data-close]').forEach(function (btn) {
         btn.addEventListener('click', function () { closeModal(btn.dataset.close); });
       });
 
       document.getElementById('btnOpenAdmin').addEventListener('click', function () {
         if (state.adminRole) {
-          state.adminRole = null;
-          state.adminLabel = '';
-          renderAll();
-          toast('Saliste de Admin');
+          state.adminRole = null; state.adminLabel = ''; renderAll(); toast('Saliste de Admin');
         } else {
           document.getElementById('pinInput').value = '';
           document.getElementById('pinError').classList.add('hidden');
@@ -1500,24 +1760,17 @@
         }
       });
       document.getElementById('btnExitAdmin').addEventListener('click', function () {
-        state.adminRole = null;
-        state.adminLabel = '';
-        renderAll();
-        toast('Saliste de Admin');
+        state.adminRole = null; state.adminLabel = ''; renderAll(); toast('Saliste de Admin');
       });
       document.getElementById('pinForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var pinVal = document.getElementById('pinInput').value.trim();
         var found = state.pins.find(function (p) { return p.pin === pinVal; });
         if (found) {
-          state.adminRole = found.role;
-          state.adminLabel = found.label;
-          closeModal('pinModal');
-          renderAll();
+          state.adminRole = found.role; state.adminLabel = found.label;
+          closeModal('pinModal'); renderAll();
           toast((found.role === 'super_admin' ? 'Súper Admin' : 'Admin') + ': ' + found.label);
-        } else {
-          document.getElementById('pinError').classList.remove('hidden');
-        }
+        } else { document.getElementById('pinError').classList.remove('hidden'); }
       });
 
       document.getElementById('btnManagePins').addEventListener('click', function () {
@@ -1526,68 +1779,86 @@
       });
       document.getElementById('pinAddForm').addEventListener('submit', function (e) {
         e.preventDefault();
-        var err = document.getElementById('pinAddError');
-        err.classList.add('hidden');
+        var err = document.getElementById('pinAddError'); err.classList.add('hidden');
         var label = document.getElementById('newPinLabel').value.trim();
         var code = document.getElementById('newPinCode').value.trim();
         var role = document.getElementById('newPinRole').value;
         if (!label) { err.textContent = 'Ingresá un nombre o etiqueta para el PIN.'; err.classList.remove('hidden'); return; }
         if (!/^\d{4}$/.test(code)) { err.textContent = 'El PIN debe tener exactamente 4 dígitos numéricos.'; err.classList.remove('hidden'); return; }
-        if (state.pins.some(function (p) { return p.pin === code; })) { err.textContent = 'Ese PIN ya existe en la lista.'; err.classList.remove('hidden'); return; }
+        if (state.pins.some(function (p) { return p.pin === code; })) { err.textContent = 'Ese PIN ya está en uso.'; err.classList.remove('hidden'); return; }
         state.pins.push({ id: 'pin_' + Date.now(), label: label, pin: code, role: role });
         persist();
         document.getElementById('pinAddForm').reset();
         renderPinsList();
         toast('PIN agregado');
       });
-
+      document.getElementById('btnResetOrder').addEventListener('click', function () {
+        if (state.adminRole !== 'super_admin') return;
+        state.recipes.forEach(function (r) { delete r.order; });
+        persist(); renderRecipes(); toast('Orden automático restablecido');
+      });
       document.getElementById('btnSaveMaster').addEventListener('click', function () {
         if (state.adminRole !== 'super_admin') return;
         safeSet(STORAGE.master, { recipes: state.recipes, cooks: state.cooks, exps: state.exps, hygiene: state.hygiene });
-        syncToCloud();
-        toast('Punto base guardado en la nube');
+        syncToCloud(); toast('Punto base guardado en la nube');
       });
       document.getElementById('btnRestoreMaster').addEventListener('click', function () {
         if (state.adminRole !== 'super_admin') return;
         var master = safeGet(STORAGE.master, null);
         if (master && Array.isArray(master.recipes) && Array.isArray(master.cooks) && Array.isArray(master.exps)) {
-          state.recipes = clone(master.recipes);
-          state.cooks = clone(master.cooks);
-          state.exps = clone(master.exps);
+          state.recipes = clone(master.recipes); state.cooks = clone(master.cooks); state.exps = clone(master.exps);
           if (master.hygiene) state.hygiene = clone(master.hygiene);
-          toast('Restaurado a tu último punto base');
-        } else {
-          state.recipes = clone(DEFAULT_RECIPES);
-          state.cooks = clone(DEFAULT_COOKS);
-          state.exps = clone(DEFAULT_EXPS);
-          state.hygiene = clone(DEFAULT_HYGIENE);
-          toast('Restaurado a datos originales');
+          persist(); renderAll(); toast('Restaurado al punto base');
         }
-        persist();
-        renderAll();
       });
 
-      var btnEditHygiene = document.getElementById('btnEditHygiene');
-      if (btnEditHygiene) {
-        btnEditHygiene.addEventListener('click', function () {
-          var h = state.hygiene || DEFAULT_HYGIENE;
-          document.getElementById('hygieneInputTitle').value = h.title || '';
-          document.getElementById('hygieneInputP1').value = h.p1 || '';
-          document.getElementById('hygieneInputP2').value = h.p2 || '';
-          openModal('hygieneModal');
+      document.getElementById('btnToggleRefs').addEventListener('click', function () {
+        state.refsOpen = !state.refsOpen; renderRefs();
+      });
+      document.getElementById('btnAddRef').addEventListener('click', function () {
+        document.getElementById('refForm').reset();
+        document.getElementById('refPhotoData').value = '';
+        document.getElementById('refPhotoPreview').src = '';
+        document.getElementById('refPhotoPreviewWrap').classList.add('hidden');
+        openModal('refModal');
+      });
+      document.getElementById('refPhotoInput').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        compressImageFile(file, 520, 0.72, function (dataUrl) {
+          if (!dataUrl) { toast('No se pudo leer la imagen'); return; }
+          document.getElementById('refPhotoData').value = dataUrl;
+          document.getElementById('refPhotoPreview').src = dataUrl;
+          document.getElementById('refPhotoPreviewWrap').classList.remove('hidden');
         });
-      }
+      });
+      document.getElementById('refForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var photo = document.getElementById('refPhotoData').value;
+        if (!photo) { toast('Seleccioná una foto primero'); return; }
+        state.refs.push({
+          id: 'ref_' + Date.now(),
+          title: document.getElementById('refTitle').value.trim(),
+          cat: document.getElementById('refCat').value,
+          photo: photo
+        });
+        state.refsOpen = true; persist(); closeModal('refModal'); renderRefs(); toast('Foto de referencia guardada');
+      });
+
+      document.getElementById('btnEditHygiene').addEventListener('click', function () {
+        var h = state.hygiene || DEFAULT_HYGIENE;
+        document.getElementById('hygieneInputTitle').value = h.title || '';
+        document.getElementById('hygieneInputP1').value = h.p1 || '';
+        document.getElementById('hygieneInputP2').value = h.p2 || '';
+        openModal('hygieneModal');
+      });
       document.getElementById('hygieneForm').addEventListener('submit', function (e) {
         e.preventDefault();
         state.hygiene = {
-          title: document.getElementById('hygieneInputTitle').value.trim() || DEFAULT_HYGIENE.title,
+          title: document.getElementById('hygieneInputTitle').value.trim(),
           p1: document.getElementById('hygieneInputP1').value.trim(),
           p2: document.getElementById('hygieneInputP2').value.trim()
         };
-        persist();
-        closeModal('hygieneModal');
-        renderHygiene();
-        toast('Seguridad e higiene actualizada');
+        persist(); closeModal('hygieneModal'); renderHygiene(); toast('Seguridad e higiene actualizada');
       });
 
       document.getElementById('btnBarAddRecipe').addEventListener('click', function () { openRecipeForm(null); });
@@ -1603,11 +1874,28 @@
         var note = document.getElementById('recipeTempNote');
         if (e.target.checked && !note.value.trim()) note.value = DEFAULT_TEMP_MSG;
       });
+      document.getElementById('recipePhotoInput').addEventListener('change', function (e) {
+        var file = e.target.files && e.target.files[0]; if (!file) return;
+        compressImageFile(file, 520, 0.72, function (dataUrl) {
+          if (!dataUrl) { toast('No se pudo leer la imagen'); return; }
+          document.getElementById('recipePhotoData').value = dataUrl;
+          document.getElementById('recipePhotoPreview').src = dataUrl;
+          document.getElementById('recipePhotoPreviewWrap').classList.remove('hidden');
+          toast('Foto lista para guardar');
+        });
+      });
+      document.getElementById('btnRemoveRecipePhoto').addEventListener('click', function () {
+        document.getElementById('recipePhotoInput').value = '';
+        document.getElementById('recipePhotoData').value = '';
+        document.getElementById('recipePhotoPreview').src = '';
+        document.getElementById('recipePhotoPreviewWrap').classList.add('hidden');
+      });
 
       document.getElementById('recipeForm').addEventListener('submit', function (e) {
         e.preventDefault();
         var id = document.getElementById('recipeId').value;
         var isTemp = document.getElementById('recipeTemporal').checked;
+        var existing = id ? state.recipes.find(function (x) { return x.id === id; }) : null;
         var item = {
           id: id || 'r_' + Date.now(),
           name: document.getElementById('recipeName').value.trim(),
@@ -1616,18 +1904,13 @@
           protein: document.getElementById('recipeProtein').value.trim(),
           notes: document.getElementById('recipeNote').value.trim(),
           esTemporal: isTemp,
-          temporalNote: isTemp ? (document.getElementById('recipeTempNote').value.trim() || DEFAULT_TEMP_MSG) : ''
+          temporalNote: isTemp ? (document.getElementById('recipeTempNote').value.trim() || DEFAULT_TEMP_MSG) : '',
+          photo: document.getElementById('recipePhotoData').value || ''
         };
-        if (id) {
-          state.recipes = state.recipes.map(function (x) { return x.id === id ? item : x; });
-          toast('Receta actualizada');
-        } else {
-          state.recipes.unshift(item);
-          toast(isTemp ? 'Receta temporal agregada' : 'Receta agregada');
-        }
-        persist();
-        closeModal('recipeModal');
-        renderRecipes();
+        if (existing && typeof existing.order === 'number') item.order = existing.order;
+        if (id) { state.recipes = state.recipes.map(function (x) { return x.id === id ? item : x; }); toast('Receta actualizada'); }
+        else { state.recipes.unshift(item); toast(isTemp ? 'Receta temporal agregada' : 'Receta agregada'); }
+        persist(); closeModal('recipeModal'); renderRecipes();
       });
 
       document.getElementById('cookForm').addEventListener('submit', function (e) {
@@ -1642,16 +1925,9 @@
           batch: document.getElementById('cookBatch').value.trim(),
           detail: document.getElementById('cookDetail').value.trim()
         };
-        if (id) {
-          state.cooks = state.cooks.map(function (x) { return x.id === id ? item : x; });
-          toast('Cocción actualizada');
-        } else {
-          state.cooks.push(item);
-          toast('Cocción agregada');
-        }
-        persist();
-        closeModal('cookModal');
-        renderCooks();
+        if (id) { state.cooks = state.cooks.map(function (x) { return x.id === id ? item : x; }); toast('Cocción actualizada'); }
+        else { state.cooks.push(item); toast('Cocción agregada'); }
+        persist(); closeModal('cookModal'); renderCooks();
       });
 
       document.getElementById('expForm').addEventListener('submit', function (e) {
@@ -1663,16 +1939,9 @@
           cat: document.getElementById('expCat').value,
           detail: document.getElementById('expDetail').value.trim()
         };
-        if (id) {
-          state.exps = state.exps.map(function (x) { return x.id === id ? item : x; });
-          toast('Vencimiento actualizado');
-        } else {
-          state.exps.push(item);
-          toast('Vencimiento agregado');
-        }
-        persist();
-        closeModal('expModal');
-        renderExps();
+        if (id) { state.exps = state.exps.map(function (x) { return x.id === id ? item : x; }); toast('Vencimiento actualizado'); }
+        else { state.exps.push(item); toast('Vencimiento agregado'); }
+        persist(); closeModal('expModal'); renderExps();
       });
 
       applyTheme(state.theme);
@@ -1690,7 +1959,6 @@
       var btnInstallApp = document.getElementById('btnInstallApp');
       var btnDismissInstall = document.getElementById('btnDismissInstall');
       var deferredPrompt = null;
-
       var isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
       var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
       var isAndroid = /Android/i.test(navigator.userAgent);
@@ -1698,38 +1966,28 @@
 
       if (!isStandalone && !dismissed) {
         window.addEventListener('beforeinstallprompt', function (e) {
-          e.preventDefault();
-          deferredPrompt = e;
+          e.preventDefault(); deferredPrompt = e;
           installDesc.textContent = 'Tocá "Instalar" para agregarla a tu pantalla de inicio.';
-          btnInstallApp.classList.remove('hidden');
-          installBanner.classList.remove('hidden');
+          btnInstallApp.classList.remove('hidden'); installBanner.classList.remove('hidden');
         });
         if (isIOS) {
           installDesc.textContent = 'Tocá "Compartir" (↑) y elegí "Agregar a inicio".';
-          btnInstallApp.classList.add('hidden');
-          installBanner.classList.remove('hidden');
+          btnInstallApp.classList.add('hidden'); installBanner.classList.remove('hidden');
         } else if (isAndroid) {
           installDesc.textContent = 'Tocá el menú (⋮) y elegí "Agregar a pantalla principal".';
-          btnInstallApp.classList.add('hidden');
-          installBanner.classList.remove('hidden');
+          btnInstallApp.classList.add('hidden'); installBanner.classList.remove('hidden');
         }
       }
-
       btnInstallApp.addEventListener('click', function () {
         if (!deferredPrompt) return;
         deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function () {
-          deferredPrompt = null;
-          installBanner.classList.add('hidden');
-        });
+        deferredPrompt.userChoice.then(function () { deferredPrompt = null; installBanner.classList.add('hidden'); });
       });
       btnDismissInstall.addEventListener('click', function () {
-        installBanner.classList.add('hidden');
-        safeSetStr('mc_install_dismissed', '1');
+        installBanner.classList.add('hidden'); safeSetStr('mc_install_dismissed', '1');
       });
       window.addEventListener('appinstalled', function () {
-        installBanner.classList.add('hidden');
-        toast('¡App instalada en tu inicio!');
+        installBanner.classList.add('hidden'); toast('¡App instalada en tu inicio!');
       });
     })();
   </script>
