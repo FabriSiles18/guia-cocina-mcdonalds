@@ -258,8 +258,24 @@
     }
     .pills-list { display: flex; flex-wrap: wrap; gap: 6px; }
     .ing-pill { font-size: 12px; padding: 4px 9px; border-radius: 8px; background-color: var(--bg-surface-alt); border: 1px solid var(--border); }
+    .hygiene-box {
+      background-color: var(--accent-soft);
+      border: 1px solid var(--accent-soft-border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      font-size: 13.5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .hygiene-box-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
     .hygiene-box h2 {
-      margin: 0 0 6px;
+      margin: 0;
       font-size: 15px;
       font-weight: 800;
     }
@@ -454,9 +470,14 @@
     <!-- TAB 2: PARRILLA Y FRITOS -->
     <section id="panel-parrilla" class="hidden">
       <div class="hygiene-box">
-        <h2>Seguridad e higiene de estación</h2>
-        <p><strong>Guantes azules:</strong> solo para manipular <strong>crudos</strong> (carnes, pollo grille, bacon, huevo). <strong>Pinza azul:</strong> únicamente para <strong>fritos crudos</strong>.</p>
-        <p><strong>Limpieza de parrilla:</strong> <strong>raspar placas en cada activación</strong>; <strong>agua caliente y trapo cada 4 activaciones</strong>; teflones superiores con <strong>squishy rojo</strong>.</p>
+        <div class="hygiene-box-head">
+          <h2 id="hygieneTitle">Seguridad e higiene de estación</h2>
+          <button type="button" id="btnEditHygiene" class="btn btn-surface btn-sm admin-only hidden">Editar</button>
+        </div>
+        <div id="hygieneBody">
+          <p><strong>Guantes azules:</strong> solo para manipular <strong>crudos</strong> (carnes, pollo grille, bacon, huevo). <strong>Pinza azul:</strong> únicamente para <strong>fritos crudos</strong>.</p>
+          <p><strong>Limpieza de parrilla:</strong> <strong>raspar placas en cada activación</strong>; <strong>agua caliente y trapo cada 4 activaciones</strong>; teflones superiores con <strong>squishy rojo</strong>.</p>
+        </div>
       </div>
       <div class="grid-2">
         <div class="station-col">
